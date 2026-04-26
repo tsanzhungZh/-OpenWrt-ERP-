@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统 - 首页</title>
+    <!-- 完全复用你的CSS文件，风格统一 -->
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        /* 仅新增首页专属样式，不破坏原有风格 */
+        .info-text {
+            color: #cccccc;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .main-btn {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>506考勤系统</h1>
+        <div class="info-text">欢迎使用智能考勤管理</div>
+
+        <!-- 考勤功能按钮 -->
+        <div class="form-group">
+            <button class="btn-login main-btn">一键签到</button>
+            <button class="btn-register main-btn">考勤记录</button>
+            <button class="btn-register main-btn">用户管理</button>
+            <button class="btn-login main-btn" onclick="window.location.href='/login.html'">退出登录</button>
+        </div>
+    </div>
+</body>
+</html>

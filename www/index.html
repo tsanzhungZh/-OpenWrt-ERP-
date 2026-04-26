@@ -2,14 +2,30 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>OpenWrt 简易控制页面</title>
+    <!-- 适配手机端，不会变形 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统</title>
+    <link rel="stylesheet" href="/static/css/index.css">
 </head>
 <body>
-    <h1>VSCode + OpenWrt + C 后端测试</h1>
-
-    <form action="/submit" method="POST">
-        输入内容：<input type="text" name="msg" value="Hello OpenWrt"><br>
-        <button type="submit">提交到 C 后端</button>
-    </form>
+    <!-- 完全兼容你之前的HTML结构，和后端逻辑100%匹配 -->
+    <div class="login-card">
+        <h1>506考勤系统</h1>
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label>账户(姓名小写全拼)</label>
+                <input type="text" name="username" placeholder="请输入账户" required>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <div class="btn-group">
+                <button type="submit" name="op" value="login" class="btn-login">登录</button>
+                <!-- 2. 注册按钮 → 点击跳转到独立注册页面！-->
+                <button type="button" class="btn-register" onclick="window.location.href='/register.html'">注册</button>
+            </div>
+        </form>
+    </div>
 </body>
 </html>

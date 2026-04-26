@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统 - 注册</title>
+    <!-- 共用同一个CSS文件，风格完全统一 -->
+    <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body>
+    <div class="login-card" id="register-box">
+        <h1>用户注册</h1>
+        <!-- 红色错误提示（默认隐藏） -->
+        <div class="err-tip" id="errText"></div>
+        
+        <form action="/register" method="POST">
+            <div class="form-group">
+                <label>账户(姓名小写全拼)例：张-zhangsan</label>
+                <input type="text" name="username" placeholder="请输入注册账户" required>
+            </div>
+            <div class="form-group">
+                <label>设置密码</label>
+                <input type="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-group">
+                <label>确认密码</label>
+                <input type="password" name="confirm_pwd" placeholder="请再次输入密码" required>
+            </div>
+            <div class="btn-group">
+                <button type="submit" class="btn-login">注册</button>
+                <button type="button" class="btn-register" onclick="window.location.href='/'">返回登录</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 注册失败：抖动窗口 + 红色提示
+        function showRegisterError(msg) {
+            let box = document.getElementById("register-box");
+            let tip = document.getElementById("errText");
+            
+            // 抖动动画
+            box.classList.add("shake");
+            // 显示错误文字
+            tip.innerText = msg;
+            tip.style.display = "block";
+            
+            // 动画结束移除class
+            setTimeout(() => {
+                box.classList.remove("shake");
+            }, 400);
+        }
+    </script>
+</body>
+</html>

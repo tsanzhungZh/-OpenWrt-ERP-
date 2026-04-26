@@ -1,0 +1,117 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    background-color: #121212;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+/* 登录/注册 共用卡片样式 */
+.login-card {
+    background: #1e1e1e;
+    padding: 45px 40px;
+    border-radius: 24px;
+    box-shadow: 0 4px 20px rgba(0, 123, 255, 4);
+    width: 100%;
+    max-width: 380px;
+    border: 1px solid #2d2d2d;
+}
+h1 {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 35px;
+    font-size: 22px;
+    font-weight: 600;
+}
+.form-group {
+    margin-bottom: 22px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cccccc;
+    font-size: 14px;
+}
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #333333;
+    border-radius: 24px;
+    font-size: 15px;
+    background-color: #2d2d2d;
+    color: #ffffff;
+    transition: border-color 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 123, 255, 4);
+}
+.form-group input:focus {
+    outline: none;
+    border-color: #007bff;
+}
+.btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+.btn-group button {
+    flex: 1;
+    padding: 12px 0;
+    border: none;
+    border-radius: 24px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 123, 255, 4);
+}
+/* 登录/注册 主按钮（蓝色） */
+.btn-login {
+    background-color: #007bff;
+    color: #ffffff;
+}
+.btn-login:hover {
+    background-color: #0056b3;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.4);
+}
+/* 副按钮（灰色） */
+.btn-register {
+    background-color: #333333;
+    color: #ffffff;
+    border: 1px solid #444444;
+}
+.btn-register:hover {
+    background-color: #444444;
+}
+
+/* ===================== 新增：抖动动画 + 错误提示 ===================== */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-6px); }
+    80%      { transform: translateX(6px); }
+}
+.shake {
+    animation: shake 0.4s ease;
+}
+.err-tip {
+    color: #ff4444;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 15px;
+    display: none;
+}
+
+/* 移动端适配 */
+@media (max-width: 400px) {
+    .login-card {
+        padding: 30px 25px;
+    }
+    h1 {
+        font-size: 20px;
+    }
+}
