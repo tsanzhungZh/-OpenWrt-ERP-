@@ -11,7 +11,8 @@
 void web_handle_index_page(struct mg_connection *c, struct mg_http_message *hm);
 //注册页
 void web_handle_register_page(struct mg_connection *c, struct mg_http_message *hm);
-
+//主页大厅页
+void web_handle_main_page(struct mg_connection *c, struct mg_http_message *hm);
 
 
 

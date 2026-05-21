@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统 - 上传头像</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body>
+    <header class="page-header">
+        <div class="utility-bar">
+            <span class="utility-bar-text">506 Attendance System</span>
+        </div>
+        <nav class="primary-nav">
+            <div class="nav-brand">
+                <span class="corner-mark"></span>
+                <span class="nav-title">506考勤系统</span>
+            </div>
+        </nav>
+    </header>
+    <main class="page-main">
+        <div class="login-card avatar-card">
+            <div class="step-indicator">
+                <span class="step">1 注册账户</span>
+                <span class="step-arrow">→</span>
+                <span class="step">2 绑定设备</span>
+                <span class="step-arrow">→</span>
+                <span class="step active">3 上传头像</span>
+            </div>
+            <h1>上传头像</h1>
+            <div class="avatar-preview" id="avatarPreview">
+                <span class="avatar-placeholder">+</span>
+            </div>
+            <div class="form-group">
+                <label>选择头像图片</label>
+                <input type="file" id="avatarInput" accept="image/*">
+            </div>
+            <div class="avatar-tip">支持 JPG / PNG 格式，建议 200×200 以上</div>
+            <div class="btn-group">
+                <button type="button" class="btn-login" id="uploadBtn" onclick="uploadAvatar()">上传并完成</button>
+                <button type="button" class="btn-register" onclick="skipAvatar()">跳过</button>
+            </div>
+        </div>
+    </main>
+    <footer class="page-footer">
+        <div class="footer-inner">
+            <span class="footer-text">&copy; 2024 506 Attendance System</span>
+        </div>
+    </footer>
+
+    <script>
+        let registeredUsername = '';
+        let selectedFile = null;
+
+        function getQueryParam(name) {
+            let params = new URLSearchParams(window.location.search);
+            return params.get(name) || '';
+        }
+
+        document.getElementById('avatarInput').addEventListener('change', function(e) {
+            let file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match(/^image\/(png|jpeg|jpg|gif|webp)$/)) {
+                alert('请选择图片文件（JPG/PNG 等格式）');
+                this.value = '';
+                return;
+            }
+
+            if (file.size > 512 * 1024) {
+                alert('图片大小不能超过 512KB');
+                this.value = '';
+                return;
+            }
+
+            selectedFile = file;
+
+            let reader = new FileReader();
+            reader.onload = function(ev) {
+                let preview = document.getElementById('avatarPreview');
+                preview.innerHTML = '<img src="' + ev.target.result + '" class="avatar-img" alt="头像预览">';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function uploadAvatar() {
+            if (!selectedFile) {
+                alert('请先选择一张头像图片');
+                return;
+            }
+
+            let btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.textContent = '上传中...';
+
+            let reader = new FileReader();
+            reader.onload = function(ev) {
+                let dataUrl = ev.target.result;
+                let base64 = dataUrl.split(',')[1];
+                let mime = selectedFile.type || 'image/png';
+
+                fetch('/api/avatar/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: registeredUsername,
+                        mime: mime,
+                        data: base64
+                    })
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(result) {
+                    if (result.error) {
+                        alert('上传失败：' + result.error);
+                        btn.disabled = false;
+                        btn.textContent = '上传并完成';
+                    } else {
+                        alert('头像上传成功！');
+                        window.location.href = '/main.html';
+                    }
+                })
+                .catch(function() {
+                    alert('上传失败，请重试');
+                    btn.disabled = false;
+                    btn.textContent = '上传并完成';
+                });
+            };
+            reader.readAsDataURL(selectedFile);
+        }
+
+        function skipAvatar() {
+            window.location.href = '/main.html';
+        }
+
+        registeredUsername = getQueryParam('username');
+        if (!registeredUsername) {
+            document.querySelector('.avatar-card').innerHTML = 
+                '<div class="empty-state" style="padding:80px 0;">无法获取账户信息，请重新注册</div>';
+        }
+    </script>
+</body>
+</html>

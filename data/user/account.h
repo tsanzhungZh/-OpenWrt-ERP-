@@ -26,4 +26,7 @@ int user_exist(const char *username);
 /* 修改密码：成功 0，用户不存在 -1，旧密码错误 -2，保存失败 -3 */
 int user_change_pwd(const char *username, const char *old_pwd, const char *new_pwd);
 
+/* 获取注册用户总数 */
+int user_get_count(void);
+
 #endif

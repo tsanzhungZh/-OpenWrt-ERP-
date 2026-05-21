@@ -8,24 +8,40 @@
     <link rel="stylesheet" href="/static/css/index.css">
 </head>
 <body>
-    <!-- 完全兼容你之前的HTML结构，和后端逻辑100%匹配 -->
-    <div class="login-card">
-        <h1>506考勤系统</h1>
-        <form action="/login" method="POST">
-            <div class="form-group">
-                <label>账户(姓名小写全拼)</label>
-                <input type="text" name="username" placeholder="请输入账户" required>
+    <header class="page-header">
+        <div class="utility-bar">
+            <span class="utility-bar-text">506 Attendance System</span>
+        </div>
+        <nav class="primary-nav">
+            <div class="nav-brand">
+                <span class="corner-mark"></span>
+                <span class="nav-title">506考勤系统</span>
             </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" name="password" placeholder="请输入密码" required>
-            </div>
-            <div class="btn-group">
-                <button type="submit" name="op" value="login" class="btn-login">登录</button>
-                <!-- 2. 注册按钮 → 点击跳转到独立注册页面！-->
-                <button type="button" class="btn-register" onclick="window.location.href='/register.html'">注册</button>
-            </div>
-        </form>
-    </div>
+        </nav>
+    </header>
+    <main class="page-main">
+        <div class="login-card">
+            <h1>用户登录</h1>
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label>账户(姓名小写全拼)</label>
+                    <input type="text" name="username" placeholder="请输入账户" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" name="op" value="login" class="btn-login">登录</button>
+                    <button type="button" class="btn-register" onclick="window.location.href='/register.html'">注册</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer class="page-footer">
+        <div class="footer-inner">
+            <span class="footer-text">&copy; 2024 506 Attendance System</span>
+        </div>
+    </footer>
 </body>
 </html>

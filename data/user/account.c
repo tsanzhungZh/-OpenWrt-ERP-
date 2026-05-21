@@ -224,3 +224,11 @@ int user_change_pwd(const char *username, const char *old_pwd, const char *new_p
     cJSON_Delete(arr);
     return (ret == 0) ? 0 : -3;
 }
+
+int user_get_count(void) {
+    cJSON *arr = load_db();
+    if (!arr) return 0;
+    int count = cJSON_GetArraySize(arr);
+    cJSON_Delete(arr);
+    return count;
+}

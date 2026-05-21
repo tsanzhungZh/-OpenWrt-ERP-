@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统 - 绑定设备</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body>
+    <header class="page-header">
+        <div class="utility-bar">
+            <span class="utility-bar-text">506 Attendance System</span>
+        </div>
+        <nav class="primary-nav">
+            <div class="nav-brand">
+                <span class="corner-mark"></span>
+                <span class="nav-title">506考勤系统</span>
+            </div>
+        </nav>
+    </header>
+    <main class="page-main">
+        <div class="login-card device-card-container">
+            <div class="step-indicator">
+                <span class="step">1 注册账户</span>
+                <span class="step-arrow">→</span>
+                <span class="step active">2 绑定设备</span>
+            </div>
+            <h1>选择绑定设备</h1>
+            <div class="device-list" id="deviceList">
+                <div class="loading-text">正在扫描网络设备...</div>
+            </div>
+            <form id="bindForm" action="/bind_device" method="POST" style="display:none;">
+                <input type="hidden" name="username" id="bindUsername">
+                <input type="hidden" name="mac" id="bindMac">
+                <input type="hidden" name="hostname" id="bindHostname">
+            </form>
+            <div class="btn-group" id="bindBtnGroup" style="display:none;">
+                <button type="button" class="btn-login" onclick="submitBind()">确认绑定</button>
+                <button type="button" class="btn-register" onclick="window.location.href='/'">跳过，稍后绑定</button>
+            </div>
+        </div>
+    </main>
+    <footer class="page-footer">
+        <div class="footer-inner">
+            <span class="footer-text">&copy; 2024 506 Attendance System</span>
+        </div>
+    </footer>
+
+    <script>
+        let selectedDevice = null;
+        let registeredUsername = '';
+
+        function getQueryParam(name) {
+            let params = new URLSearchParams(window.location.search);
+            return params.get(name) || '';
+        }
+
+        function selectDevice(card, mac, hostname) {
+            selectedDevice = { mac: mac, hostname: hostname };
+            document.querySelectorAll('.device-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            document.getElementById('bindBtnGroup').style.display = 'flex';
+        }
+
+        document.getElementById('deviceList').addEventListener('click', function(e) {
+            let card = e.target.closest('.device-card');
+            if (!card) return;
+            let mac = card.getAttribute('data-mac');
+            let hostname = card.getAttribute('data-hostname');
+            if (mac) selectDevice(card, mac, hostname);
+        });
+
+        function submitBind() {
+            if (!selectedDevice) return;
+            document.getElementById('bindUsername').value = registeredUsername;
+            document.getElementById('bindMac').value = selectedDevice.mac;
+            document.getElementById('bindHostname').value = selectedDevice.hostname;
+            document.getElementById('bindForm').submit();
+        }
+
+        registeredUsername = getQueryParam('username');
+        if (!registeredUsername) {
+            document.getElementById('deviceList').innerHTML =
+                '<div class="empty-state">无法获取账户信息，请重新注册</div>';
+        } else {
+            fetch('/api/devices')
+                .then(res => res.json())
+                .then(data => {
+                    let container = document.getElementById('deviceList');
+                    if (!data || data.length === 0) {
+                        container.innerHTML = '<div class="empty-state">未检测到网络设备<br><span class="empty-sub">请确保设备已连接到此网络</span></div>' +
+                            '<div class="btn-group" style="margin-top:24px;">' +
+                            '<button type="button" class="btn-register" onclick="window.location.href=\'/\'">跳过绑定</button></div>';
+                        return;
+                    }
+                    let html = '';
+                    data.forEach(d => {
+                        let statusClass = d.online ? 'status-online' : 'status-offline';
+                        let statusText = d.online ? '在线' : '离线';
+                        let deviceIcon = d.is_wifi ? '📶' : '🔌';
+                        let displayName = d.hostname && d.hostname !== 'unknown' ? d.hostname : d.ip;
+                        html +=
+                            '<div class="device-card" data-mac="' + d.mac + '" data-hostname="' + displayName + '">' +
+                                '<div class="device-icon">' + deviceIcon + '</div>' +
+                                '<div class="device-info">' +
+                                    '<div class="device-name">' + displayName + '</div>' +
+                                    '<div class="device-detail">' + d.ip + '</div>' +
+                                    '<div class="device-detail">' + d.mac + '</div>' +
+                                '</div>' +
+                                '<span class="device-status ' + statusClass + '">' + statusText + '</span>' +
+                            '</div>';
+                    });
+                    container.innerHTML = html;
+                })
+                .catch(err => {
+                    document.getElementById('deviceList').innerHTML =
+                        '<div class="empty-state">扫描失败，请刷新重试</div>';
+                });
+        }
+    </script>
+</body>
+</html>

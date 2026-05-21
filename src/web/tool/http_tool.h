@@ -11,6 +11,8 @@
 int get_form_var(struct mg_http_message *hm, const char *name,char *out, int out_size);
 
 
+//根据路径提供文件服务
+void serve_simple_file(struct mg_connection *c, const char *path);
 
 
 

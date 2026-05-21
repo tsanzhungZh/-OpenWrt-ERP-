@@ -8,44 +8,65 @@
     <link rel="stylesheet" href="/static/css/index.css">
 </head>
 <body>
-    <div class="login-card" id="register-box">
-        <h1>用户注册</h1>
-        <!-- 红色错误提示（默认隐藏） -->
-        <div class="err-tip" id="errText"></div>
-        
-        <form action="/register" method="POST">
-            <div class="form-group">
-                <label>账户(姓名小写全拼)例：张-zhangsan</label>
-                <input type="text" name="username" placeholder="请输入注册账户" required>
+    <header class="page-header">
+        <div class="utility-bar">
+            <span class="utility-bar-text">506 Attendance System</span>
+        </div>
+        <nav class="primary-nav">
+            <div class="nav-brand">
+                <span class="corner-mark"></span>
+                <span class="nav-title">506考勤系统</span>
             </div>
-            <div class="form-group">
-                <label>设置密码</label>
-                <input type="password" name="password" placeholder="请输入密码" required>
+        </nav>
+    </header>
+    <main class="page-main">
+        <div class="login-card" id="register-box">
+            <div class="step-indicator">
+                <span class="step active">1 注册账户</span>
+                <span class="step-arrow">→</span>
+                <span class="step">2 绑定设备</span>
+                <span class="step-arrow">→</span>
+                <span class="step">3 上传头像</span>
             </div>
-            <div class="form-group">
-                <label>确认密码</label>
-                <input type="password" name="confirm_pwd" placeholder="请再次输入密码" required>
-            </div>
-            <div class="btn-group">
-                <button type="submit" class="btn-login">注册</button>
-                <button type="button" class="btn-register" onclick="window.location.href='/'">返回登录</button>
-            </div>
-        </form>
-    </div>
+            <h1>用户注册</h1>
+            <div class="err-tip" id="errText"></div>
+            
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label>账户(建议姓名小写全拼)例：刘亦菲-liuyifei</label>
+                    <input type="text" name="username" placeholder="请输入注册账户" required>
+                </div>
+                <div class="form-group">
+                    <label>设置密码</label>
+                    <input type="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" name="confirm_pwd" placeholder="请再次输入密码" required>
+                </div>
+                <div class="form-group next-hint">
+                    <span class="hint-text">下一步：选择设备进行绑定 →</span>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-login">注册</button>
+                    <button type="button" class="btn-register" onclick="window.location.href='/'">返回登录</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer class="page-footer">
+        <div class="footer-inner">
+            <span class="footer-text">&copy; 2024 506 Attendance System</span>
+        </div>
+    </footer>
 
     <script>
-        // 注册失败：抖动窗口 + 红色提示
         function showRegisterError(msg) {
             let box = document.getElementById("register-box");
             let tip = document.getElementById("errText");
-            
-            // 抖动动画
             box.classList.add("shake");
-            // 显示错误文字
             tip.innerText = msg;
             tip.style.display = "block";
-            
-            // 动画结束移除class
             setTimeout(() => {
                 box.classList.remove("shake");
             }, 400);

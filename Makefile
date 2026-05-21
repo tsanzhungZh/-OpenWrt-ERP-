@@ -7,6 +7,8 @@ SRCS = src/main.c \
 
 SRCS += $(wildcard src/web/*.c)
 SRCS += $(wildcard src/web/tool/*.c)
+SRCS += $(wildcard src/web/API/*.c)
+SRCS += $(wildcard src/info/*.c)
 SRCS += $(wildcard data/user/*.c)
 SRCS += $(wildcard tools/*.c)
 
@@ -21,8 +23,10 @@ INCLUDES =  -I src \
 		    -I inlcude \
 		    -I src/web \
 			-I src/web/tool \
+			-I src/web/API \
+			-I src/info \
 			-I tools \
-			-I data/user 
+			-I data/user
 
 			
 # 核心修改：强制静态编译，解决依赖问题

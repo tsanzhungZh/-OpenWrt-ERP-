@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>506考勤系统 - 首页</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="page-header">
+        <div class="utility-bar">
+            <span class="utility-bar-text">506 Attendance System</span>
+        </div>
+        <nav class="primary-nav">
+            <div class="nav-brand">
+                <span class="corner-mark"></span>
+                <span class="nav-title">506考勤系统</span>
+            </div>
+        </nav>
+    </header>
+    <div class="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar-wrap" id="avatarWrap">
+                    <span class="sidebar-avatar-placeholder" id="avatarPlaceholder">?</span>
+                    <img id="avatarImg" src="" alt="头像" style="display:none;">
+                </div>
+                <div>
+                    <div class="sidebar-username" id="sidebarUsername">加载中...</div>
+                    <div class="sidebar-device" id="sidebarDevice">未绑定设备</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-panel="dashboard">
+                    <span class="nav-item-icon">📊</span>
+                    概览
+                </button>
+                <button class="nav-item" data-panel="signin">
+                    <span class="nav-item-icon">✅</span>
+                    一键签到
+                </button>
+                <button class="nav-item" data-panel="records">
+                    <span class="nav-item-icon">📋</span>
+                    考勤记录
+                </button>
+                <button class="nav-item" data-panel="users">
+                    <span class="nav-item-icon">👥</span>
+                    用户管理
+                </button>
+                <button class="nav-item" data-panel="timeline">
+                    <span class="nav-item-icon">📈</span>
+                    在线统计
+                </button>
+                <div class="nav-spacer"></div>
+                <button class="nav-item logout" onclick="logout()">
+                    <span class="nav-item-icon">🚪</span>
+                    退出登录
+                </button>
+            </nav>
+        </aside>
+        <main class="content-area">
+            <div class="content-panel active" id="panel-dashboard">
+                <div class="panel-header">
+                    <div class="panel-title">概览</div>
+                    <div class="panel-desc">查看系统运行状态和统计数据</div>
+                </div>
+                <div class="welcome-card">
+                    <div class="welcome-title" id="welcomeTitle">欢迎回来</div>
+                    <div class="welcome-text" id="welcomeText">加载中...</div>
+                    <div class="stat-row">
+                        <div class="stat-card">
+                            <div class="stat-number" id="statSignins">0</div>
+                            <div class="stat-label">本月签到</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statDevices">0</div>
+                            <div class="stat-label">绑定设备</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statDays">0</div>
+                            <div class="stat-label">连续签到</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="device-stats-card">
+                    <div class="device-stats-header">
+                        <div class="device-stats-title">设备列表</div>
+                        <div class="device-stats-desc">局域网内所有已连接设备及绑定状态</div>
+                    </div>
+                    <div class="device-stats-summary">
+                        <div class="device-summary-item">
+                            <div class="device-summary-number" id="statTotalDevices">0</div>
+                            <div class="device-summary-label">总设备</div>
+                        </div>
+                        <div class="device-summary-item">
+                            <div class="device-summary-number" id="statOnlineDevices">0</div>
+                            <div class="device-summary-label">在线</div>
+                        </div>
+                        <div class="device-summary-item">
+                            <div class="device-summary-number" id="statBoundDevices">0</div>
+                            <div class="device-summary-label">已绑定</div>
+                        </div>
+                    </div>
+                    <div class="device-table-wrap">
+                        <table class="device-table">
+                            <thead>
+                                <tr>
+                                    <th>主机名</th>
+                                    <th>MAC 地址</th>
+                                    <th>IP 地址</th>
+                                    <th>接口</th>
+                                    <th>绑定用户</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deviceTableBody">
+                                <tr><td colspan="6" class="table-loading">正在扫描设备...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="timeline-card" id="timelineCard">
+                    <div class="timeline-header">
+                        <div class="timeline-title-row">
+                            <div class="timeline-title">在线时长</div>
+                            <div class="timeline-badge" id="timelineDeviceBadge"></div>
+                        </div>
+                        <div class="timeline-desc">最近7天上下线时间轴 · 绿色=在线 红色=离线</div>
+                    </div>
+                    <div class="timeline-legend">
+                        <div class="timeline-legend-item"><span class="legend-dot dot-online"></span>在线</div>
+                        <div class="timeline-legend-item"><span class="legend-dot dot-offline"></span>离线</div>
+                    </div>
+                    <div id="timelineBody">
+                        <div class="timeline-loading">正在加载时间线...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-panel" id="panel-timeline">
+                <div class="panel-header">
+                    <div class="panel-title">在线统计</div>
+                    <div class="panel-desc">查看绑定设备的在线时长统计和时间轴</div>
+                </div>
+                <div class="timeline-card" id="timelineCard">
+                    <div class="timeline-header" id="timelineHeader">
+                        <div class="timeline-title-row">
+                            <div class="timeline-title">在线时长</div>
+                            <div class="timeline-badge" id="timelineDeviceBadge"></div>
+                        </div>
+                        <div class="timeline-desc">最近7天上下线时间轴 · 绿色=在线 红色=离线</div>
+                    </div>
+                    <div class="timeline-legend">
+                        <div class="timeline-legend-item"><span class="legend-dot dot-online"></span>在线</div>
+                        <div class="timeline-legend-item"><span class="legend-dot dot-offline"></span>离线</div>
+                    </div>
+                    <div id="timelineBody">
+                        <div class="timeline-loading">点击左侧「在线统计」查看时间线</div>
+                    </div>
+                </div>
+                <div class="timeline-nocard" id="timelineNoCard" style="display:none;">
+                    <div class="nocard-icon">🔗</div>
+                    <div class="nocard-title">未绑定设备</div>
+                    <div class="nocard-desc">您还没有绑定设备，请先在概览页面中注册并绑定设备后再查看在线统计。</div>
+                </div>
+            </div>
+            <div class="content-panel" id="panel-signin"></div>
+            <div class="content-panel" id="panel-records"></div>
+            <div class="content-panel" id="panel-users"></div>
+        </main>
+    </div>
+    <footer class="page-footer">
+        <div class="footer-inner">
+            <span class="footer-text">&copy; 2024 506 Attendance System</span>
+        </div>
+    </footer>
+
+    <script>
+        var panelCache = {};
+
+        function loadPanel(name) {
+            var panel = document.getElementById('panel-' + name);
+            if (!panel) return;
+
+            if (name === 'dashboard') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                return;
+            }
+
+            if (name === 'timeline') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                if (g_boundDevice) {
+                    document.getElementById('timelineCard').style.display = '';
+                    document.getElementById('timelineNoCard').style.display = 'none';
+                    loadTimeline(g_boundDevice.mac, g_boundDevice.hostname);
+                } else {
+                    document.getElementById('timelineCard').style.display = 'none';
+                    document.getElementById('timelineNoCard').style.display = 'block';
+                }
+                return;
+            }
+
+            if (panelCache[name]) {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.innerHTML = panelCache[name];
+                panel.classList.add('active');
+                return;
+            }
+
+            document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+            panel.innerHTML = '<div class="panel-loading-spinner"></div>';
+            panel.classList.add('active', 'panel-loading');
+
+            fetch('/static/panels/' + name + '.html')
+                .then(function(r) { return r.text(); })
+                .then(function(html) {
+                    panelCache[name] = html;
+                    panel.innerHTML = html;
+                    panel.classList.remove('panel-loading');
+                })
+                .catch(function() {
+                    panel.innerHTML = '<div class="panel-header"><div class="panel-title">加载失败</div><div class="panel-desc">请刷新重试</div></div>';
+                    panel.classList.remove('panel-loading');
+                });
+        }
+
+        document.querySelectorAll('.nav-item[data-panel]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var panelName = this.getAttribute('data-panel');
+                document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+                this.classList.add('active');
+                loadPanel(panelName);
+            });
+        });
+
+        function logout() {
+            window.location.href = '/index.html';
+        }
+
+        var g_boundDevice = null;
+
+        fetch('/api/session/info')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                var username = data.username;
+                document.getElementById('sidebarUsername').textContent = username;
+                document.getElementById('welcomeTitle').textContent = '欢迎回来，' + username;
+                document.getElementById('welcomeText').textContent = '您已成功登录 506 考勤系统，在此查看签到情况和统计数据。';
+
+                if (data.avatar_url) {
+                    var img = document.getElementById('avatarImg');
+                    img.src = data.avatar_url;
+                    img.onload = function() {
+                        document.getElementById('avatarPlaceholder').style.display = 'none';
+                        img.style.display = 'block';
+                    };
+                    img.onerror = function() {
+                        console.warn('未找到用户头像');
+                        document.getElementById('avatarPlaceholder').textContent = username.charAt(0).toUpperCase();
+                    };
+                } else {
+                    console.warn('未找到用户头像');
+                    document.getElementById('avatarPlaceholder').textContent = username.charAt(0).toUpperCase();
+                }
+
+                if (data.device && data.device.hostname) {
+                    document.getElementById('sidebarDevice').textContent = data.device.hostname + ' (' + data.device.mac + ')';
+                    document.getElementById('statDevices').textContent = '1';
+                    g_boundDevice = {mac: data.device.mac, hostname: data.device.hostname};
+                } else {
+                    document.getElementById('sidebarDevice').textContent = '未绑定设备';
+                }
+            })
+            .catch(function() {
+                document.getElementById('sidebarUsername').textContent = '加载失败';
+            });
+
+        function loadDeviceStats() {
+            fetch('/api/devices/stats')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    document.getElementById('statTotalDevices').textContent = data.total;
+                    document.getElementById('statOnlineDevices').textContent = data.online;
+                    document.getElementById('statBoundDevices').textContent = data.bound;
+
+                    var tbody = document.getElementById('deviceTableBody');
+                    tbody.innerHTML = '';
+
+                    if (data.devices.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">暂无设备</td></tr>';
+                        return;
+                    }
+
+                    data.devices.forEach(function(dev) {
+                        var tr = document.createElement('tr');
+                        if (dev.is_bound) tr.classList.add('row-bound');
+
+                        var hostnameTd = document.createElement('td');
+                        hostnameTd.textContent = dev.hostname || 'unknown';
+                        if (dev.is_wifi) {
+                            var wifiBadge = document.createElement('span');
+                            wifiBadge.className = 'badge-wifi';
+                            wifiBadge.textContent = 'WiFi';
+                            hostnameTd.appendChild(wifiBadge);
+                        }
+                        tr.appendChild(hostnameTd);
+
+                        var macTd = document.createElement('td');
+                        macTd.className = 'cell-mono';
+                        macTd.textContent = dev.mac;
+                        tr.appendChild(macTd);
+
+                        var ipTd = document.createElement('td');
+                        ipTd.className = 'cell-mono';
+                        ipTd.textContent = dev.ip || '-';
+                        tr.appendChild(ipTd);
+
+                        var ifaceTd = document.createElement('td');
+                        ifaceTd.textContent = dev.interface || '-';
+                        tr.appendChild(ifaceTd);
+
+                        var userTd = document.createElement('td');
+                        if (dev.is_bound) {
+                            userTd.textContent = dev.bound_user;
+                        } else {
+                            var unbindSpan = document.createElement('span');
+                            unbindSpan.className = 'tag-unbound';
+                            unbindSpan.textContent = '未绑定';
+                            userTd.appendChild(unbindSpan);
+                        }
+                        tr.appendChild(userTd);
+
+                        var statusTd = document.createElement('td');
+                        if (dev.online) {
+                            var statusSpan = document.createElement('span');
+                            statusSpan.className = 'status-online';
+                            statusSpan.textContent = '在线';
+                            statusTd.appendChild(statusSpan);
+                        } else {
+                            var statusSpan = document.createElement('span');
+                            statusSpan.className = 'status-offline';
+                            statusSpan.textContent = '离线';
+                            statusTd.appendChild(statusSpan);
+                            if (dev.last_seen) {
+                                var lastSeen = document.createElement('div');
+                                lastSeen.className = 'last-seen';
+                                var d = new Date(dev.last_seen * 1000);
+                                var month = ('0' + (d.getMonth() + 1)).slice(-2);
+                                var day = ('0' + d.getDate()).slice(-2);
+                                var hour = ('0' + d.getHours()).slice(-2);
+                                var min = ('0' + d.getMinutes()).slice(-2);
+                                lastSeen.textContent = month + '-' + day + ' ' + hour + ':' + min;
+                                statusTd.appendChild(lastSeen);
+                            }
+                        }
+                        tr.appendChild(statusTd);
+
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(function() {
+                    document.getElementById('deviceTableBody').innerHTML =
+                        '<tr><td colspan="6" class="table-error">加载失败</td></tr>';
+                });
+        }
+
+        loadDeviceStats();
+
+        function getDayStart(ts) {
+            var d = new Date(ts * 1000);
+            return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000;
+        }
+
+        function formatDuration(seconds) {
+            var h = Math.floor(seconds / 3600);
+            var m = Math.floor((seconds % 3600) / 60);
+            if (h > 0) return h + 'h ' + m + 'm';
+            return m + 'm';
+        }
+
+        function formatTime(ts) {
+            var d = new Date(ts * 1000);
+            var h = ('0' + d.getHours()).slice(-2);
+            var m = ('0' + d.getMinutes()).slice(-2);
+            return h + ':' + m;
+        }
+
+        function loadTimeline(mac, hostname) {
+            var body = document.getElementById('timelineBody');
+            body.innerHTML = '<div class="timeline-loading">正在加载时间线...</div>';
+
+            var badge = document.getElementById('timelineDeviceBadge');
+            if (badge) badge.textContent = hostname + ' (' + mac + ')';
+
+            var url = '/api/device/timeline?mac=' + encodeURIComponent(mac) + '&days=7';
+            console.log('[timeline] fetching', url);
+
+            fetch(url)
+                .then(function(r) {
+                    console.log('[timeline] response status', r.status);
+                    if (!r.ok) {
+                        throw new Error('HTTP ' + r.status);
+                    }
+                    return r.json();
+                })
+                .then(function(data) {
+                    var body = document.getElementById('timelineBody');
+                    body.innerHTML = '';
+
+                    if (!data || data.length === 0) {
+                        body.innerHTML = '<div class="timeline-empty">暂无时间线数据</div>';
+                        return;
+                    }
+
+                    data.forEach(function(day) {
+                        var row = document.createElement('div');
+                        row.className = 'timeline-row';
+
+                        var label = document.createElement('div');
+                        label.className = 'timeline-label';
+                        var parts = day.date.split('-');
+                        var month = parts[1];
+                        var dayNum = parts[2];
+                        var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                        var d = new Date(parts[0], parts[1] - 1, parts[2]);
+                        var wd = weekdays[d.getDay()];
+                        label.innerHTML = '<span class="tl-date">' + month + '-' + dayNum + '</span><span class="tl-weekday">周' + wd + '</span>';
+                        row.appendChild(label);
+
+                        var barCol = document.createElement('div');
+                        barCol.className = 'timeline-bar-col';
+
+                        var bar = document.createElement('div');
+                        bar.className = 'timeline-bar';
+
+                        var events = day.events || [];
+                        events.sort(function(a, b) { return a.ts - b.ts; });
+
+                        var dayStart = getDayStart(events[0].ts);
+                        var dayEnd = dayStart + 86400;
+                        var totalOnline = 0;
+                        var segments = [];
+
+                        if (events[0].type === 0) {
+                            segments.push({start: dayStart, end: events[0].ts, online: false});
+                        } else {
+                            segments.push({start: dayStart, end: events[0].ts, online: true});
+                            totalOnline += events[0].ts - dayStart;
+                        }
+
+                        for (var i = 0; i < events.length - 1; i++) {
+                            var isOnline = events[i].type === 0;
+                            segments.push({start: events[i].ts, end: events[i+1].ts, online: isOnline});
+                            if (isOnline) totalOnline += events[i+1].ts - events[i].ts;
+                        }
+
+                        var last = events[events.length - 1];
+                        if (last.type === 0) {
+                            segments.push({start: last.ts, end: dayEnd, online: true});
+                            totalOnline += dayEnd - last.ts;
+                        } else {
+                            segments.push({start: last.ts, end: dayEnd, online: false});
+                        }
+
+                        segments.forEach(function(seg) {
+                            var left = ((seg.start - dayStart) / 86400) * 100;
+                            var width = ((seg.end - seg.start) / 86400) * 100;
+                            if (width < 0.3) width = 0.3;
+                            var el = document.createElement('div');
+                            el.className = 'timeline-seg ' + (seg.online ? 'seg-online' : 'seg-offline');
+                            el.style.left = left + '%';
+                            el.style.width = width + '%';
+                            el.title = formatTime(seg.start) + ' - ' + formatTime(seg.end);
+                            bar.appendChild(el);
+                        });
+
+                        barCol.appendChild(bar);
+
+                        var ticks = document.createElement('div');
+                        ticks.className = 'timeline-ticks';
+                        var tickLabels = ['00:00', '06:00', '12:00', '18:00', '24:00'];
+                        tickLabels.forEach(function(t) {
+                            var tk = document.createElement('span');
+                            tk.className = 'timeline-tick';
+                            tk.textContent = t;
+                            ticks.appendChild(tk);
+                        });
+                        barCol.appendChild(ticks);
+                        row.appendChild(barCol);
+
+                        var dur = document.createElement('div');
+                        dur.className = 'timeline-duration';
+                        dur.textContent = formatDuration(totalOnline);
+                        row.appendChild(dur);
+
+                        body.appendChild(row);
+                    });
+                })
+                .catch(function(err) {
+                    console.error('[timeline] error', err);
+                    document.getElementById('timelineBody').innerHTML =
+                        '<div class="timeline-empty">加载失败: ' + err.message + '</div>';
+                });
+        }
+    </script>
+</body>
+</html>

@@ -68,3 +68,28 @@ int get_form_var(struct mg_http_message *hm, const char *name,
     }
     return 0;
 }
+
+// 自定义安全文件发送函数（放在 main.c 或公共文件）
+void serve_simple_file(struct mg_connection *c, const char *path) {
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        mg_http_reply(c, 404, "", "File not found");
+        return;
+    }
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+
+    char *buf = (char*)malloc(size);
+    if (!buf) {
+        fclose(fp);
+        mg_http_reply(c, 500, "", "Memory error");
+        return;
+    }
+    fread(buf, 1, size, fp);
+    fclose(fp);
+
+    mg_http_reply(c, 200, "Content-Type: text/html; charset=utf-8\r\n",
+                  "%.*s", (int)size, buf);
+    free(buf);
+}
