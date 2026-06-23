@@ -5,28 +5,35 @@
 
 #define TIMELINE_DAILY_PATH   "/etc/app_data/device_daily.db"
 #define TIMELINE_WEEKLY_PATH  "/etc/app_data/device_weekly.db"
-#define MAX_TIMELINE_EVENTS   512
+#define MAX_PERIODS           1024
+
+#define DEVICE_STATUS_OFFLINE 0
+#define DEVICE_STATUS_IDLE    1
+#define DEVICE_STATUS_ONLINE  2
 
 /* 初始化时间线数据库文件 */
 void device_timeline_init(void);
 
 /*
- * 记录设备上下线事件到每日和每周时间线
+ * 每60秒调用一次，记录设备当前时刻的状态。
+ * 通过合并相邻同状态时间段，实现紧凑存储。
  * mac:      设备MAC地址
  * hostname: 设备主机名
  * ip:       设备IP地址
- * ts:       事件发生的时间戳
- * is_online: 1=上线, 0=下线
+ * status:   设备状态 (DEVICE_STATUS_OFFLINE=0, DEVICE_STATUS_IDLE=1, DEVICE_STATUS_ONLINE=2)
+ * ts:       当前时间戳
  */
-void device_timeline_record(const char *mac, const char *hostname,
-                            const char *ip, time_t ts, int is_online);
+void device_timeline_tick(const char *mac, const char *hostname,
+                          const char *ip, int status, time_t ts); 
 
 /*
- * 查询指定 MAC 的每日时间线数据
+ * 查询指定MAC的每日时间线数据
  * mac:      设备MAC地址
- * max_days: 返回最近多少天的数据（<=0 返回全部）
- * 返回: JSON 字符串（调用者需 free），失败返回 NULL
+ * max_days: 最近多少天
+ * 返回: JSON字符串（调用者需free），失败返回NULL
  */
 char* device_timeline_query_daily(const char *mac, int max_days);
+
+
 
 #endif

@@ -10,8 +10,10 @@
 #include "account.h"
 #include "device.h"
 #include "avatar.h"
-#include "stats.h""device_timeline.h"
 #include "stats.h"
+#include "device_timeline.h"
+#include "traffic.h"
+#include "signin.h"
 
 
 // 链接器自动生成路由表字段起始与终止地址
@@ -59,6 +61,8 @@ int main() {
     avatar_init();
     device_timeline_init();
     device_timeline_backfill();
+    traffic_audit_init();
+    signin_init();
     stats_thread_start();
     struct mg_mgr mgr;
     printf("OpenWrt Web 服务器启动，端口 80\n");

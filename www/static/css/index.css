@@ -23,7 +23,7 @@
 body {
     font-family: "NVIDIA-EMEA", Arial, Helvetica, sans-serif;
     background-color: var(--nv-black);
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
 }
@@ -243,6 +243,36 @@ h1 {
 .step-arrow {
     color: var(--nv-mute);
     font-size: 14px;
+}
+.step-arrow::before {
+    content: '';
+    display: block;
+    width: 0;
+    height: 12px;
+    border-left: 1px solid var(--nv-hairline);
+}
+
+/* ===== Device Dot (square indicator) ===== */
+.device-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 0;
+    flex-shrink: 0;
+}
+.device-dot.dot-online {
+    background-color: var(--nv-green);
+}
+.device-dot.dot-offline {
+    background-color: var(--nv-hairline);
+}
+
+/* ===== Device Status Tag ===== */
+.device-status-tag {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--nv-mute);
+    flex-shrink: 0;
 }
 
 /* ===== Next Step Hint ===== */

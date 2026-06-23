@@ -14,6 +14,12 @@
 #define ARP_TABLE_PATH    "/proc/net/arp"
 #define NET_DEV_PATH      "/proc/net/dev"
 #define NET_WIRELESS_PATH "/proc/net/wireless"
+#define NF_CONNTRACK_PATH "/proc/net/nf_conntrack"
+
+/* 活跃连接阈值：超过此数量视为活跃在线 */
+#define ACTIVE_THRESHOLD 1
+/* 单条连接收发合计超过此字节数（100KB）也视为活跃 */
+#define ACTIVE_BYTES_THRESHOLD (100 * 1024)
 
 typedef struct {
     char mac[DEVICE_MAX_MAC];
@@ -25,28 +31,27 @@ typedef struct {
     int signal_dbm;
     int is_wifi;
     int online;
+    int active_connections;
     time_t last_seen;
 } device_info_t;
 
 /* 扫描所有已连接设备，返回找到的设备数量 */
 int device_scan_all(device_info_t *devices, int max_devices);
 
-/*
- * 扫描设备并追踪状态变化
- * 内部维护上一次扫描的快照，自动对比设备上下线状态变化，
- * 当设备从离线→在线或在线→离线时，自动调用 device_timeline_record() 记录时间线。
- * devices:   输出参数，当前扫描到的设备列表
- * max:       最多设备数
- * ts:        当前时间戳（用于标记事件发生时间）
- * 返回:      扫描到的设备数
- */
-int device_scan_and_track(device_info_t *devices, int max, time_t ts);
-
 /* 将设备列表转为 JSON 字符串（需 free） */
 char *device_list_to_json(device_info_t *devices, int count);
 
 /* 根据 MAC 查找设备，返回下标或 -1 */
 int device_find_by_mac(device_info_t *devices, int count, const char *mac);
+
+/* 扫描设备并检测流量/闲置状态 */
+int device_scan_traffic(device_info_t *devices, int max_devices);
+
+/* 检查设备闲置状态（读取 nf_conntrack） */
+void device_check_idle(device_info_t *devices, int count);
+
+/* DHCP 租约文件路径 */
+#define NF_CONNTRACK_PATH "/proc/net/nf_conntrack"
 
 
 /* ===== device_bind 部分：设备绑定管理 ===== */
@@ -75,5 +80,7 @@ int  device_bind_is_mac_bound(const char *mac);
 int  device_bind_find_user_by_mac(const char *mac, char *username_out, int out_size);
 /* 解绑设备 */
 int  device_bind_unbind(const char *username);
+/* 统计用户已绑定设备数量 */
+int  device_bind_count_by_username(const char *username);
 
 #endif

@@ -25,12 +25,30 @@ void web_api_session_info(struct mg_connection *c, struct mg_http_message *hm) {
     device_bind_t bind_info;
     int has_bind = (device_bind_find_by_username(username, &bind_info) == 0);
 
+    device_bind_t all_binds[MAX_BIND_DEVICES];
+    int bind_count = device_bind_list_all(all_binds, MAX_BIND_DEVICES);
+
     char avatar_url[128] = {0};
     snprintf(avatar_url, sizeof(avatar_url), "/api/avatar?username=%s", username);
 
     cJSON *root = cJSON_CreateObject();
     cJSON_AddStringToObject(root, "username", username);
     cJSON_AddStringToObject(root, "avatar_url", avatar_url);
+
+    cJSON *devices_arr = cJSON_CreateArray();
+    int user_bind_count = 0;
+    for (int i = 0; i < bind_count; i++) {
+        if (strcmp(all_binds[i].username, username) != 0) continue;
+        user_bind_count++;
+        cJSON *dev = cJSON_CreateObject();
+        cJSON_AddStringToObject(dev, "mac", all_binds[i].mac);
+        cJSON_AddStringToObject(dev, "hostname", all_binds[i].hostname);
+        cJSON_AddNumberToObject(dev, "bind_time", (double)all_binds[i].bind_time);
+        cJSON_AddItemToArray(devices_arr, dev);
+    }
+
+    cJSON_AddItemToObject(root, "devices", devices_arr);
+    cJSON_AddNumberToObject(root, "bind_count", user_bind_count);
 
     if (has_bind) {
         cJSON *dev = cJSON_CreateObject();

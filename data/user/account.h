@@ -28,5 +28,9 @@ int user_change_pwd(const char *username, const char *old_pwd, const char *new_p
 
 /* 获取注册用户总数 */
 int user_get_count(void);
+/* 删除用户：成功 0，用户不存在 -1，失败 -2 */
+int user_delete(const char *username);
+/* 列出所有用户（调用者需 free 返回的字符串） */
+char* user_list_all(void);
 
 #endif

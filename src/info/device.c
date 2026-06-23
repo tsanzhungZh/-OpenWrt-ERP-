@@ -1,12 +1,11 @@
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
 #include <strings.h>
 #include "device.h"
-#include "device_timeline.h"
 #include "cJSON.h"
-
 /* 从 DHCP 租约文件解析设备 */
 static int parse_dhcp_leases(device_info_t *devices, int max_devices) {
     FILE *fp = fopen(DHCP_LEASES_PATH, "r");
@@ -135,6 +134,8 @@ char *device_list_to_json(device_info_t *devices, int count) {
         cJSON_AddStringToObject(item, "interface", devices[i].interface);
         cJSON_AddBoolToObject(item, "is_wifi", devices[i].is_wifi);
         cJSON_AddBoolToObject(item, "online", devices[i].online);
+        cJSON_AddBoolToObject(item, "active", devices[i].online && devices[i].active_connections >= ACTIVE_THRESHOLD);
+        cJSON_AddNumberToObject(item, "active_connections", devices[i].active_connections);
         cJSON_AddNumberToObject(item, "signal_dbm", devices[i].signal_dbm);
         cJSON_AddNumberToObject(item, "rx_bytes", (double)devices[i].rx_bytes);
         cJSON_AddNumberToObject(item, "tx_bytes", (double)devices[i].tx_bytes);
@@ -147,70 +148,63 @@ char *device_list_to_json(device_info_t *devices, int count) {
     return json;
 }
 
-/* ===== 设备状态追踪 ===== */
+void device_check_idle(device_info_t *devices, int count) {
+    if (!devices || count <= 0) return;
 
-typedef struct {
-    char mac[DEVICE_MAX_MAC];
-    int  online;
-} device_state_t;
-
-static device_state_t g_prev_states[MAX_DEVICES];
-static int g_prev_count = 0;
-
-int device_scan_and_track(device_info_t *devices, int max, time_t ts) {
-    int count = device_scan_all(devices, max);
+    FILE *fp = fopen(NF_CONNTRACK_PATH, "r");
+    if (!fp) {
+        for (int i = 0; i < count; i++) {
+            devices[i].active_connections = -1;
+        }
+        return;
+    }
 
     for (int i = 0; i < count; i++) {
-        int found = 0;
-        for (int j = 0; j < g_prev_count; j++) {
-            if (strcasecmp(g_prev_states[j].mac, devices[i].mac) == 0) {
-                found = 1;
-                if (!g_prev_states[j].online && devices[i].online) {
-                    printf("[device] ONLINE  %s  %s  %s\n",
-                           devices[i].mac, devices[i].ip, devices[i].hostname);
-                    device_timeline_record(devices[i].mac, devices[i].hostname,
-                                           devices[i].ip, ts, 1);
-                } else if (g_prev_states[j].online && !devices[i].online) {
-                    printf("[device] OFFLINE %s  %s  %s\n",
-                           devices[i].mac, devices[i].ip, devices[i].hostname);
-                    device_timeline_record(devices[i].mac, devices[i].hostname,
-                                           devices[i].ip, ts, 0);
-                }
-                g_prev_states[j].online = devices[i].online;
-                break;
-            }
-        }
-        if (!found) {
-            if (g_prev_count < MAX_DEVICES) {
-                strncpy(g_prev_states[g_prev_count].mac, devices[i].mac,
-                        DEVICE_MAX_MAC - 1);
-                g_prev_states[g_prev_count].online = devices[i].online;
-                g_prev_count++;
-            }
-            if (devices[i].online) {
-                printf("[device] ONLINE  %s  %s  %s\n",
-                       devices[i].mac, devices[i].ip, devices[i].hostname);
-                device_timeline_record(devices[i].mac, devices[i].hostname,
-                                       devices[i].ip, ts, 1);
-            }
-        }
+        devices[i].active_connections = 0;
     }
 
-    for (int j = 0; j < g_prev_count; j++) {
-        if (!g_prev_states[j].online) continue;
-        int still_present = 0;
+    char line[512];
+    while (fgets(line, sizeof(line), fp)) {
+        if (strncmp(line, "ipv4", 4) != 0 && strncmp(line, "ipv6", 4) != 0) continue;
+
+        char *src = strstr(line, "src=");
+        if (!src) continue;
+
+        char ip[DEVICE_MAX_IP] = {0};
+        int n = 0;
+        sscanf(src + 4, "%15s%n", ip, &n);
+
+        if (ip[0] == '\0') continue;
+
+        unsigned long long src_bytes = 0, dst_bytes = 0;
+        char *src_bytes_mark = strstr(line, "bytes=");
+        char *dst_part = strstr(line, "dst=");
+        if (src_bytes_mark) {
+            sscanf(src_bytes_mark, "bytes=%llu", &src_bytes);
+        }
+        char *dst_bytes_mark = dst_part ? strstr(dst_part, "bytes=") : NULL;
+        if (dst_bytes_mark) {
+            sscanf(dst_bytes_mark, "bytes=%llu", &dst_bytes);
+        }
+
         for (int i = 0; i < count; i++) {
-            if (strcasecmp(g_prev_states[j].mac, devices[i].mac) == 0) {
-                still_present = 1;
+            if (strcmp(devices[i].ip, ip) == 0) {
+                devices[i].active_connections++;
+                if (src_bytes + dst_bytes >= ACTIVE_BYTES_THRESHOLD) {
+                    devices[i].active_connections += ACTIVE_THRESHOLD;
+                }
                 break;
             }
         }
-        if (!still_present) {
-            printf("[device] OFFLINE %s\n", g_prev_states[j].mac);
-            device_timeline_record(g_prev_states[j].mac, "", "", ts, 0);
-            g_prev_states[j].online = 0;
-        }
     }
 
+    fclose(fp);
+}
+
+int device_scan_traffic(device_info_t *devices, int max_devices) {
+    int count = device_scan_all(devices, max_devices);
+    if (count > 0) {
+        device_check_idle(devices, count);
+    }
     return count;
 }

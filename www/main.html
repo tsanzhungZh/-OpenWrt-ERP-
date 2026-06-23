@@ -52,6 +52,18 @@
                     <span class="nav-item-icon">📈</span>
                     在线统计
                 </button>
+                <button class="nav-item" data-panel="traffic">
+                    <span class="nav-item-icon">🔍</span>
+                    流量审计
+                </button>
+                <button class="nav-item" data-panel="bind">
+                    <span class="nav-item-icon">🔗</span>
+                    设备绑定
+                </button>
+                <button class="nav-item" id="adminNavBtn" data-panel="admin" style="display:none;">
+                    <span class="nav-item-icon">⚙</span>
+                    Root Area
+                </button>
                 <div class="nav-spacer"></div>
                 <button class="nav-item logout" onclick="logout()">
                     <span class="nav-item-icon">🚪</span>
@@ -120,22 +132,6 @@
                         </table>
                     </div>
                 </div>
-                <div class="timeline-card" id="timelineCard">
-                    <div class="timeline-header">
-                        <div class="timeline-title-row">
-                            <div class="timeline-title">在线时长</div>
-                            <div class="timeline-badge" id="timelineDeviceBadge"></div>
-                        </div>
-                        <div class="timeline-desc">最近7天上下线时间轴 · 绿色=在线 红色=离线</div>
-                    </div>
-                    <div class="timeline-legend">
-                        <div class="timeline-legend-item"><span class="legend-dot dot-online"></span>在线</div>
-                        <div class="timeline-legend-item"><span class="legend-dot dot-offline"></span>离线</div>
-                    </div>
-                    <div id="timelineBody">
-                        <div class="timeline-loading">正在加载时间线...</div>
-                    </div>
-                </div>
             </div>
             <div class="content-panel" id="panel-timeline">
                 <div class="panel-header">
@@ -145,13 +141,13 @@
                 <div class="timeline-card" id="timelineCard">
                     <div class="timeline-header" id="timelineHeader">
                         <div class="timeline-title-row">
-                            <div class="timeline-title">在线时长</div>
-                            <div class="timeline-badge" id="timelineDeviceBadge"></div>
+                            <div class="timeline-title" id="timelineTitle">在线时长</div>
                         </div>
-                        <div class="timeline-desc">最近7天上下线时间轴 · 绿色=在线 红色=离线</div>
+                        <div class="timeline-desc">最近7天上下线时间轴 · 绿=在线 黄=待机 红=离线</div>
                     </div>
                     <div class="timeline-legend">
                         <div class="timeline-legend-item"><span class="legend-dot dot-online"></span>在线</div>
+                        <div class="timeline-legend-item"><span class="legend-dot dot-idle"></span>待机</div>
                         <div class="timeline-legend-item"><span class="legend-dot dot-offline"></span>离线</div>
                     </div>
                     <div id="timelineBody">
@@ -163,10 +159,88 @@
                     <div class="nocard-title">未绑定设备</div>
                     <div class="nocard-desc">您还没有绑定设备，请先在概览页面中注册并绑定设备后再查看在线统计。</div>
                 </div>
+
+                <div class="all-users-timeline-card" id="allUsersTimelineCard">
+                    <div class="timeline-header">
+                        <div class="timeline-title-row">
+                            <div class="timeline-title">所有用户在线时长</div>
+                        </div>
+                        <div class="timeline-desc">已绑定设备的所有用户在线统计</div>
+                    </div>
+                    <div class="timeline-legend">
+                        <div class="timeline-legend-item"><span class="legend-dot dot-online"></span>在线</div>
+                        <div class="timeline-legend-item"><span class="legend-dot dot-idle"></span>待机</div>
+                        <div class="timeline-legend-item"><span class="legend-dot dot-offline"></span>离线</div>
+                    </div>
+                    <div class="timeline-filter-row">
+                        <input type="text" class="timeline-filter-input" id="allUsersFilter" placeholder="搜索用户名..." oninput="filterAllUsersTimeline()">
+                    </div>
+                    <div id="allUsersTimelineBody">
+                        <div class="timeline-loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-panel" id="panel-traffic">
+                <div class="panel-header">
+                    <div class="panel-title">DNS日志</div>
+                    <div class="panel-desc">查看设备的DNS查询记录</div>
+                </div>
+                <div class="traffic-audit-card">
+                    <div class="traffic-audit-controls">
+                        <div class="traffic-audit-device-select">
+                            <label>选择设备</label>
+                            <select id="trafficDeviceSelect" onchange="onTrafficDeviceChange()">
+                                <option value="">-- 请选择 --</option>
+                            </select>
+                        </div>
+                        <button class="traffic-audit-refresh-btn" onclick="loadDnsLog()">刷新</button>
+                    </div>
+                    <div id="dnsLogStats" class="traffic-audit-summary"></div>
+                    <div id="dnsLogContainer" class="traffic-audit-timeline">
+                        <div class="timeline-loading">选择设备后加载数据</div>
+                    </div>
+                </div>
             </div>
             <div class="content-panel" id="panel-signin"></div>
             <div class="content-panel" id="panel-records"></div>
             <div class="content-panel" id="panel-users"></div>
+            <div class="content-panel" id="panel-bind">
+                <div class="panel-header">
+                    <div class="panel-title">设备绑定</div>
+                    <div class="panel-desc">将您的账户与局域网设备绑定，最多可绑定 2 台设备</div>
+                </div>
+                <div id="bindStatusCard" class="bind-status-card">
+                    <div class="bind-status-loading">加载中...</div>
+                </div>
+                <div class="bind-limit-hint">
+                    <span class="bind-limit-icon">ⓘ</span>
+                    每个账户最多绑定 2 台设备，已绑定的设备会显示灰色且不可重复选择。
+                </div>
+                <div class="bind-scan-card">
+                    <div class="bind-scan-header">
+                        <div class="bind-scan-title">可用设备</div>
+                        <button class="bind-scan-btn" id="scanBtn" onclick="scanDevices()">重新扫描</button>
+                    </div>
+                    <div id="bindDeviceList" class="bind-device-list">
+                        <div class="bind-scan-loading">正在扫描网络设备...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-panel" id="panel-admin">
+                <div class="panel-header">
+                    <div class="panel-title">Root Area</div>
+                    <div class="panel-desc">管理系统用户和设备绑定</div>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div class="admin-card-title">用户管理</div>
+                        <button class="admin-refresh-btn" onclick="loadAdminUsers()">刷新</button>
+                    </div>
+                    <div id="adminUserList">
+                        <div class="admin-loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
     <footer class="page-footer">
@@ -175,6 +249,7 @@
         </div>
     </footer>
 
+    <script src="/static/js/traffic_flow.js"></script>
     <script>
         var panelCache = {};
 
@@ -191,14 +266,44 @@
             if (name === 'timeline') {
                 document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
                 panel.classList.add('active');
-                if (g_boundDevice) {
+                if (g_boundDevices && g_boundDevices.length > 0) {
                     document.getElementById('timelineCard').style.display = '';
                     document.getElementById('timelineNoCard').style.display = 'none';
-                    loadTimeline(g_boundDevice.mac, g_boundDevice.hostname);
+                    loadTimelines(g_boundDevices);
                 } else {
                     document.getElementById('timelineCard').style.display = 'none';
                     document.getElementById('timelineNoCard').style.display = 'block';
                 }
+                loadAllUsersTimeline();
+                return;
+            }
+
+            if (name === 'signin') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                loadSigninPanel();
+                return;
+            }
+
+            if (name === 'traffic') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                initTrafficAudit();
+                return;
+            }
+
+            if (name === 'bind') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                loadBindStatus();
+                scanDevices();
+                return;
+            }
+
+            if (name === 'admin') {
+                document.querySelectorAll('.content-panel').forEach(function(p) { p.classList.remove('active'); });
+                panel.classList.add('active');
+                loadAdminUsers();
                 return;
             }
 
@@ -239,7 +344,7 @@
             window.location.href = '/index.html';
         }
 
-        var g_boundDevice = null;
+        var g_boundDevices = [];
 
         fetch('/api/session/info')
             .then(function(r) { return r.json(); })
@@ -272,17 +377,33 @@
                 if (data.device && data.device.hostname) {
                     document.getElementById('sidebarDevice').textContent = data.device.hostname + ' (' + data.device.mac + ')';
                     document.getElementById('statDevices').textContent = '1';
-                    g_boundDevice = {mac: data.device.mac, hostname: data.device.hostname};
+                    g_boundDevices = data.devices || [];
                 } else {
                     document.getElementById('sidebarDevice').textContent = '未绑定设备';
+                    g_boundDevices = [];
                 }
+
+                document.getElementById('timelineTitle').textContent = '您（' + username + '）的在线时长';
+
+                if (username === 'root') {
+                    document.getElementById('adminNavBtn').style.display = '';
+                }
+
+                /* 加载签到统计数据 */
+                fetch('/api/signin/status')
+                    .then(function(r) { return r.json(); })
+                    .then(function(s) {
+                        document.getElementById('statSignins').textContent = s.month_count || '0';
+                        document.getElementById('statDays').textContent = s.consecutive_days || '0';
+                    })
+                    .catch(function() { /* 忽略签到统计加载失败 */ });
             })
             .catch(function() {
                 document.getElementById('sidebarUsername').textContent = '加载失败';
             });
 
         function loadDeviceStats() {
-            fetch('/api/devices/stats')
+            fetch('/api/devices/traffic')
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
                     document.getElementById('statTotalDevices').textContent = data.total;
@@ -338,10 +459,17 @@
 
                         var statusTd = document.createElement('td');
                         if (dev.online) {
-                            var statusSpan = document.createElement('span');
-                            statusSpan.className = 'status-online';
-                            statusSpan.textContent = '在线';
-                            statusTd.appendChild(statusSpan);
+                            if (dev.active) {
+                                var statusSpan = document.createElement('span');
+                                statusSpan.className = 'status-online';
+                                statusSpan.textContent = '活跃';
+                                statusTd.appendChild(statusSpan);
+                            } else {
+                                var statusSpan = document.createElement('span');
+                                statusSpan.className = 'status-idle';
+                                statusSpan.textContent = '待机';
+                                statusTd.appendChild(statusSpan);
+                            }
                         } else {
                             var statusSpan = document.createElement('span');
                             statusSpan.className = 'status-offline';
@@ -374,7 +502,7 @@
 
         function getDayStart(ts) {
             var d = new Date(ts * 1000);
-            return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000;
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
         }
 
         function formatDuration(seconds) {
@@ -391,121 +519,791 @@
             return h + ':' + m;
         }
 
-        function loadTimeline(mac, hostname) {
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function loadTimelines(devices) {
             var body = document.getElementById('timelineBody');
             body.innerHTML = '<div class="timeline-loading">正在加载时间线...</div>';
 
-            var badge = document.getElementById('timelineDeviceBadge');
-            if (badge) badge.textContent = hostname + ' (' + mac + ')';
+            var pending = devices.length;
+            var allResults = [];
 
-            var url = '/api/device/timeline?mac=' + encodeURIComponent(mac) + '&days=7';
-            console.log('[timeline] fetching', url);
+            devices.forEach(function(dev) {
+                var url = '/api/device/timeline?mac=' + encodeURIComponent(dev.mac) + '&days=7';
+                console.log('[timeline] fetching', url);
+                fetch(url)
+                    .then(function(r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
+                    .then(function(data) {
+                        allResults.push({hostname: dev.hostname, mac: dev.mac, data: data || []});
+                        pending--;
+                        if (pending === 0) renderTimelines(allResults);
+                    })
+                    .catch(function(err) {
+                        console.error('[timeline] error for', dev.hostname, err);
+                        allResults.push({hostname: dev.hostname, mac: dev.mac, data: []});
+                        pending--;
+                        if (pending === 0) renderTimelines(allResults);
+                    });
+            });
+        }
 
-            fetch(url)
+        function renderTimelines(results) {
+            var body = document.getElementById('timelineBody');
+            body.innerHTML = '';
+
+            var hasData = false;
+
+            results.forEach(function(result) {
+                var data = result.data;
+                if (!data || data.length === 0) return;
+                hasData = true;
+
+                var deviceLabel = document.createElement('div');
+                deviceLabel.className = 'timeline-device-label';
+                deviceLabel.textContent = result.hostname + ' (' + result.mac + ')';
+                body.appendChild(deviceLabel);
+
+                data.forEach(function(day) {
+                    var row = document.createElement('div');
+                    row.className = 'timeline-row';
+
+                    var label = document.createElement('div');
+                    label.className = 'timeline-label';
+                    var parts = day.date.split('-');
+                    var month = parts[1];
+                    var dayNum = parts[2];
+                    var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+                    var wd = weekdays[d.getDay()];
+                    label.innerHTML = '<span class="tl-date">' + month + '-' + dayNum + '</span><span class="tl-weekday">周' + wd + '</span>';
+                    row.appendChild(label);
+
+                    var barCol = document.createElement('div');
+                    barCol.className = 'timeline-bar-col';
+
+                    var bar = document.createElement('div');
+                    bar.className = 'timeline-bar';
+
+                    var periods = day.periods || [];
+                    if (periods.length === 0) return;
+
+                    var dayStart = getDayStart(periods[0].start);
+                    var dayEnd = dayStart + 86400;
+                    var now = Math.floor(Date.now() / 1000);
+                    var totalOnline = 0;
+
+                    periods.forEach(function(p) {
+                        var segStart = p.start;
+                        var segEnd = p.end;
+                        if (segEnd === 0) segEnd = now;
+                        if (segEnd > dayEnd) segEnd = dayEnd;
+
+                        var left = ((segStart - dayStart) / 86400) * 100;
+                        var width = ((segEnd - segStart) / 86400) * 100;
+                        if (width < 0.3) width = 0.3;
+
+                        var status = (p.status !== undefined) ? p.status : (p.online ? 2 : 0);
+                        var segClass;
+                        if (status === 2) {
+                            segClass = 'seg-online';
+                            totalOnline += segEnd - segStart;
+                        } else if (status === 1) {
+                            segClass = 'seg-idle';
+                        } else {
+                            segClass = 'seg-offline';
+                        }
+
+                        var el = document.createElement('div');
+                        el.className = 'timeline-seg ' + segClass;
+                        el.style.left = left + '%';
+                        el.style.width = width + '%';
+                        el.title = formatTime(segStart) + ' - ' + (p.end === 0 ? '现在' : formatTime(segEnd));
+                        bar.appendChild(el);
+                    });
+
+                    barCol.appendChild(bar);
+
+                    var ticks = document.createElement('div');
+                    ticks.className = 'timeline-ticks';
+                    for (var h = 0; h <= 48; h++) {
+                        var tk = document.createElement('span');
+                        tk.className = 'timeline-tick';
+                        if (h % 2 === 0) {
+                            tk.textContent = ('0' + Math.floor(h / 2)).slice(-2) + ':00';
+                            tk.classList.add('tick-major');
+                        } else {
+                            tk.textContent = '\u00B7';
+                            tk.classList.add('tick-minor');
+                        }
+                        ticks.appendChild(tk);
+                    }
+                    barCol.appendChild(ticks);
+                    row.appendChild(barCol);
+
+                    var dur = document.createElement('div');
+                    dur.className = 'timeline-duration';
+                    dur.textContent = formatDuration(totalOnline);
+                    row.appendChild(dur);
+
+                    body.appendChild(row);
+                });
+            });
+
+            if (!hasData) {
+                body.innerHTML = '<div class="timeline-empty">暂无时间线数据</div>';
+            }
+        }
+
+        function loadAllUsersTimeline() {
+            var body = document.getElementById('allUsersTimelineBody');
+            body.innerHTML = '<div class="timeline-loading">正在加载...</div>';
+
+            fetch('/api/timeline/all?days=7')
+                .then(function(r) { return r.json(); })
+                .then(function(users) {
+                    if (!users || users.length === 0) {
+                        body.innerHTML = '<div class="timeline-empty">暂无可绑定的用户数据</div>';
+                        return;
+                    }
+                    g_allUsersData = users;
+                    renderAllUsersTimeline(users, '');
+                })
+                .catch(function() {
+                    body.innerHTML = '<div class="timeline-empty">加载失败</div>';
+                });
+        }
+
+        var g_allUsersData = [];
+
+        function filterAllUsersTimeline() {
+            var keyword = document.getElementById('allUsersFilter').value.trim().toLowerCase();
+            renderAllUsersTimeline(g_allUsersData, keyword);
+        }
+
+        function renderAllUsersTimeline(users, filterKeyword) {
+            var body = document.getElementById('allUsersTimelineBody');
+            body.innerHTML = '';
+
+            var hasAny = false;
+
+            users.forEach(function(user) {
+                if (filterKeyword && user.username.toLowerCase().indexOf(filterKeyword) < 0) return;
+
+                var devices = user.devices || [];
+                hasAny = true;
+
+                var userSection = document.createElement('div');
+                userSection.className = 'all-users-user-section';
+
+                var userLabel = document.createElement('div');
+                userLabel.className = 'all-users-user-label';
+                userLabel.textContent = user.username;
+                userSection.appendChild(userLabel);
+
+                if (devices.length === 0) {
+                    var emptyHint = document.createElement('div');
+                    emptyHint.className = 'timeline-empty';
+                    emptyHint.textContent = '未绑定设备';
+                    emptyHint.style.padding = '8px 0 8px 12px';
+                    emptyHint.style.textAlign = 'left';
+                    userSection.appendChild(emptyHint);
+                } else {
+                    devices.forEach(function(dev) {
+                        var data = dev.timeline || [];
+
+                        var deviceLabel = document.createElement('div');
+                        deviceLabel.className = 'timeline-device-label';
+                        deviceLabel.textContent = dev.hostname + ' (' + dev.mac + ')';
+                        userSection.appendChild(deviceLabel);
+
+                        if (data.length === 0) {
+                            var emptyHint = document.createElement('div');
+                            emptyHint.className = 'timeline-empty';
+                            emptyHint.textContent = '暂无时间线数据';
+                            emptyHint.style.padding = '8px 0';
+                            userSection.appendChild(emptyHint);
+                            return;
+                        }
+
+                        data.forEach(function(day) {
+                            var row = document.createElement('div');
+                            row.className = 'timeline-row';
+
+                            var label = document.createElement('div');
+                            label.className = 'timeline-label';
+                            var parts = day.date.split('-');
+                            var month = parts[1];
+                            var dayNum = parts[2];
+                            var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                            var d = new Date(parts[0], parts[1] - 1, parts[2]);
+                            var wd = weekdays[d.getDay()];
+                            label.innerHTML = '<span class="tl-date">' + month + '-' + dayNum + '</span><span class="tl-weekday">周' + wd + '</span>';
+                            row.appendChild(label);
+
+                            var barCol = document.createElement('div');
+                            barCol.className = 'timeline-bar-col';
+
+                            var bar = document.createElement('div');
+                            bar.className = 'timeline-bar';
+
+                            var periods = day.periods || [];
+                            if (periods.length === 0) return;
+
+                            var dayStart = getDayStart(periods[0].start);
+                            var dayEnd = dayStart + 86400;
+                            var now = Math.floor(Date.now() / 1000);
+                            var totalOnline = 0;
+
+                            periods.forEach(function(p) {
+                                var segStart = p.start;
+                                var segEnd = p.end;
+                                if (segEnd === 0) segEnd = now;
+                                if (segEnd > dayEnd) segEnd = dayEnd;
+
+                                var left = ((segStart - dayStart) / 86400) * 100;
+                                var width = ((segEnd - segStart) / 86400) * 100;
+                                if (width < 0.3) width = 0.3;
+
+                                var status = (p.status !== undefined) ? p.status : (p.online ? 2 : 0);
+                                var segClass;
+                                if (status === 2) {
+                                    segClass = 'seg-online';
+                                    totalOnline += segEnd - segStart;
+                                } else if (status === 1) {
+                                    segClass = 'seg-idle';
+                                } else {
+                                    segClass = 'seg-offline';
+                                }
+
+                                var el = document.createElement('div');
+                                el.className = 'timeline-seg ' + segClass;
+                                el.style.left = left + '%';
+                                el.style.width = width + '%';
+                                el.title = formatTime(segStart) + ' - ' + (p.end === 0 ? '现在' : formatTime(segEnd));
+                                bar.appendChild(el);
+                            });
+
+                            barCol.appendChild(bar);
+
+                            var ticks = document.createElement('div');
+                            ticks.className = 'timeline-ticks';
+                            for (var h = 0; h <= 48; h++) {
+                                var tk = document.createElement('span');
+                                tk.className = 'timeline-tick';
+                                if (h % 2 === 0) {
+                                    tk.textContent = ('0' + Math.floor(h / 2)).slice(-2) + ':00';
+                                    tk.classList.add('tick-major');
+                                } else {
+                                    tk.textContent = '\u00B7';
+                                    tk.classList.add('tick-minor');
+                                }
+                                ticks.appendChild(tk);
+                            }
+                            barCol.appendChild(ticks);
+                            row.appendChild(barCol);
+
+                            var dur = document.createElement('div');
+                            dur.className = 'timeline-duration';
+                            dur.textContent = formatDuration(totalOnline);
+                            row.appendChild(dur);
+
+                            userSection.appendChild(row);
+                        });
+                    });
+                }
+
+                body.appendChild(userSection);
+            });
+
+            if (!hasAny) {
+                if (filterKeyword) {
+                    body.innerHTML = '<div class="timeline-empty">未找到与 \"' + escapeHtml(filterKeyword) + '\" 匹配的用户</div>';
+                } else {
+                    body.innerHTML = '<div class="timeline-empty">暂无用户数据</div>';
+                }
+            }
+        }
+
+        /* ===== 一键签到 ===== */
+        function formatDuration(seconds) {
+            if (!seconds || seconds < 0) return '0h 0m';
+            var h = Math.floor(seconds / 3600);
+            var m = Math.floor((seconds % 3600) / 60);
+            return h + 'h ' + m + 'm';
+        }
+
+        function loadSigninPanel() {
+            var container = document.getElementById('panel-signin');
+            fetch('/api/signin/status')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var html = '<div class="panel-header"><div class="panel-title">一键签到</div><div class="panel-desc">绑定设备满足在线时长后即可签到</div></div>';
+                    html += '<div class="traffic-audit-card">';
+                    html += '<div class="signin-status-card">';
+                    html += '<div class="signin-user">' + escapeHtml(data.username) + '</div>';
+
+                    if (data.bind_count === 0) {
+                        html += '<div style="padding:20px 0;color:var(--nv-mute);font-size:14px;">暂无绑定设备，请先前往「设备绑定」页面绑定设备</div>';
+                    } else if (data.signed_in) {
+                        html += '<div style="font-size:48px;padding:10px 0;">✅</div>';
+                        html += '<div style="font-size:18px;font-weight:700;color:var(--nv-green);">今日已签到</div>';
+                        html += '<button class="signin-btn done" disabled>已签到</button>';
+                    } else if (data.can_signin) {
+                        html += '<div style="font-size:48px;padding:10px 0;">📅</div>';
+                        html += '<div style="font-size:18px;font-weight:700;">可以签到</div>';
+                        html += '<button class="signin-btn active" onclick="doSignin()">立即签到</button>';
+                    } else {
+                        html += '<div style="font-size:48px;padding:10px 0;">⏳</div>';
+                        html += '<div style="font-size:18px;font-weight:700;color:var(--nv-mute);">条件未满足</div>';
+                        html += '<button class="signin-btn disabled" disabled>无法签到</button>';
+                        html += '<div class="signin-msg">' + escapeHtml(data.condition_msg) + '</div>';
+                    }
+
+                    if (data.bind_count > 0) {
+                        html += '<div class="signin-time-progress">';
+                        var totalHours = data.total_online / 3600;
+                        var targetHours = data.bind_count >= 2 ? 16 : 8;
+                        var pct = Math.min(100, (totalHours / targetHours) * 100);
+                        html += '<div class="signin-time-text">今日在线时长：' + formatDuration(data.total_online);
+                        if (data.bind_count >= 2) {
+                            html += '（目标 16h ';
+                            if (data.max_single >= 8 * 3600) html += '✅任一设备已≥8h';
+                            else html += '或单设备≥8h: ' + formatDuration(data.max_single);
+                            html += '）';
+                        } else {
+                            html += '（目标 8h）';
+                        }
+                        html += '</div>';
+                        html += '<div class="signin-time-bar"><div class="signin-time-fill" style="width:' + pct + '%"></div></div>';
+                        html += '</div>';
+                    }
+                    html += '</div>'; // signin-status-card
+
+                    if (data.devices && data.devices.length > 0) {
+                        html += '<div class="signin-devices">';
+                        html += '<div style="font-weight:700;font-size:14px;margin-bottom:8px;">绑定设备在线时长</div>';
+                        for (var i = 0; i < data.devices.length; i++) {
+                            var d = data.devices[i];
+                            var dur = formatDuration(d.online_seconds);
+                            var pct2 = Math.min(100, (d.online_seconds / 28800) * 100);
+                            html += '<div class="signin-device-row"><span class="signin-device-name">' + escapeHtml(d.hostname) + '</span><span class="signin-device-time">' + dur + '</span></div>';
+                            html += '<div style="margin-bottom:8px;"><div class="signin-time-bar" style="height:4px;"><div class="signin-time-fill" style="width:' + pct2 + '%;height:4px;"></div></div></div>';
+                        }
+                        html += '</div>';
+                    }
+
+                    html += '</div>'; // traffic-audit-card
+
+                    /* 统计卡片 */
+                    html += '<div class="signin-stats-row">';
+                    html += '<div class="signin-stat-card"><div class="signin-stat-num">' + data.month_count + '</div><div class="signin-stat-label">本月签到</div></div>';
+                    html += '<div class="signin-stat-card"><div class="signin-stat-num">' + data.bind_count + '</div><div class="signin-stat-label">绑定设备</div></div>';
+                    html += '<div class="signin-stat-card"><div class="signin-stat-num">' + data.consecutive_days + '</div><div class="signin-stat-label">连续签到</div></div>';
+                    html += '</div>';
+
+                    container.innerHTML = html;
+                })
+                .catch(function() {
+                    container.innerHTML = '<div class="panel-header"><div class="panel-title">一键签到</div><div class="panel-desc">快速完成今日签到</div></div><div class="feature-placeholder"><div class="feature-icon">❌</div><div class="feature-title">加载失败</div><div class="feature-desc">请刷新重试</div></div>';
+                });
+        }
+
+        function doSignin() {
+            fetch('/api/signin', { method: 'POST' })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        loadSigninPanel();
+                        // 更新概览页面的签到数据
+                        fetch('/api/signin/status')
+                            .then(function(r) { return r.json(); })
+                            .then(function(s) {
+                                document.getElementById('statSignins').textContent = s.month_count || '0';
+                                document.getElementById('statDays').textContent = s.consecutive_days || '0';
+                            });
+                    } else {
+                        alert('签到失败：' + (data.error || '条件不满足'));
+                    }
+                })
+                .catch(function() { alert('签到请求失败'); });
+        }
+
+        /* ===== DNS日志查看器 ===== */
+        var g_trafficDevices = [];
+        var g_dnsRefreshTimer = null;
+
+        function initTrafficAudit() {
+            if (g_dnsRefreshTimer) { clearInterval(g_dnsRefreshTimer); g_dnsRefreshTimer = null; }
+            var sel = document.getElementById('trafficDeviceSelect');
+            sel.innerHTML = '<option value="">加载中...</option>';
+            fetch('/api/devices/traffic')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    g_trafficDevices = (data.devices || []).filter(function(d) { return d.is_bound; });
+                    sel.innerHTML = '<option value="">-- 请选择 --</option>';
+                    g_trafficDevices.forEach(function(d) {
+                        var opt = document.createElement('option');
+                        opt.value = d.mac; opt.textContent = d.hostname + ' (' + d.mac + ')';
+                        sel.appendChild(opt);
+                    });
+                    if (g_trafficDevices.length > 0) {
+                        sel.value = g_trafficDevices[0].mac;
+                        loadDnsLog();
+                        g_dnsRefreshTimer = setInterval(function() {
+                            var s = document.getElementById('trafficDeviceSelect');
+                            if (s && s.value) loadDnsLog();
+                        }, 300000);
+                    } else {
+                        document.getElementById('dnsLogContainer').innerHTML =
+                            '<div class="timeline-empty">暂无已绑定设备，请先在「设备绑定」中绑定</div>';
+                    }
+                })
+                .catch(function() { sel.innerHTML = '<option value="">加载失败</option>'; });
+        }
+
+        function onTrafficDeviceChange() { loadDnsLog(); }
+
+        function loadDnsLog() {
+            var mac = document.getElementById('trafficDeviceSelect').value;
+            var container = document.getElementById('dnsLogContainer');
+            var stats = document.getElementById('dnsLogStats');
+            if (!mac) { container.innerHTML = '<div class="timeline-empty">请先选择设备</div>'; stats.innerHTML = ''; return; }
+            container.innerHTML = '<div class="timeline-loading">正在加载DNS日志...</div>';
+            stats.innerHTML = '';
+            Promise.all([
+                fetch('/api/traffic/live?mac=' + encodeURIComponent(mac)).then(function(r) { return r.json(); }),
+                fetch('/api/traffic/dnslog').then(function(r) { return r.text(); }).catch(function() { return ''; })
+            ]).then(function(results) { renderDnsLog(results[1], results[0]); })
+            .catch(function() { container.innerHTML = '<div class="timeline-empty">加载失败</div>'; });
+        }
+
+        function renderDnsLog(dnsLogText, liveData) {
+            var container = document.getElementById('dnsLogContainer');
+            var stats = document.getElementById('dnsLogStats');
+            
+            var deviceIP = liveData && liveData.ip ? liveData.ip : null;
+            var deviceName = liveData && liveData.hostname ? liveData.hostname : '未知';
+            
+            var entries = [];
+            if (typeof dnsLogText === 'string' && dnsLogText.length > 0) {
+                entries = parseDnsmasqLogFull(dnsLogText, deviceIP);
+            }
+            
+            if (entries.length === 0) {
+                var dbg = '<div class="timeline-empty">未找到DNS查询记录</div>';
+                dbg += '<div style="font-size:11px;color:#999;padding:8px 16px;white-space:pre-wrap;word-break:break-all;">';
+                dbg += '开发者调试信息:\n\n';
+                dbg += '设备IP: ' + escapeHtml(deviceIP || '(null)') + '\n';
+                dbg += '日志大小: ' + (dnsLogText ? dnsLogText.length + ' 字节' : '0') + '\n';
+                dbg += '总行数: ' + (dnsLogText ? dnsLogText.split('\n').length : 0) + '\n';
+                if (dnsLogText && dnsLogText.length > 0) {
+                    var lines2 = dnsLogText.split('\n');
+                    var dnsLines = 0;
+                    for (var di = 0; di < lines2.length && di < 100; di++) {
+                        if (lines2[di].indexOf('dnsmasq[') >= 0) dnsLines++;
+                    }
+                    dbg += '前100行中含dnsmasq行: ' + dnsLines + '\n';
+                    dbg += '---前5行预览---\n';
+                    for (var di = 0; di < lines2.length && di < 5; di++) {
+                        dbg += escapeHtml(lines2[di].substring(0, 120)) + '\n';
+                    }
+                }
+                dbg += '</div>';
+                container.innerHTML = dbg;
+                stats.innerHTML = '<div class="traffic-summary-row"><div class="traffic-summary-device">📱 ' + escapeHtml(deviceName) + '</div></div>';
+                return;
+            }
+            
+            var clientIpStr = deviceIP || '全部';
+            stats.innerHTML = '<div class="traffic-summary-row"><div class="traffic-summary-device">📱 ' + escapeHtml(deviceName) + '</div><div class="traffic-summary-stats"><span>共 ' + entries.length + ' 条记录</span><span>客户端: ' + clientIpStr + '</span></div></div>';
+            
+            var html = '<div class="dnslog-table">';
+            for (var i = 0; i < entries.length; i++) {
+                var e = entries[i];
+                var ts = e.ts ? formatDateTime(e.ts) : '--';
+                var actionClass = 'dnslog-action-' + e.action;
+                var targetStr = e.target ? ' <span class="dnslog-target">→ ' + escapeHtml(e.target) + '</span>' : '';
+                html += '<div class="dnslog-row">' +
+                    '<span class="dnslog-time">' + ts + '</span>' +
+                    '<span class="dnslog-client">' + escapeHtml(e.client) + '</span>' +
+                    '<span class="dnslog-action ' + actionClass + '">' + e.action + '</span>' +
+                    '<span class="dnslog-domain">' + escapeHtml(e.domain) + '</span>' +
+                    targetStr +
+                '</div>';
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function loadBindStatus() {
+            fetch('/api/session/info')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var card = document.getElementById('bindStatusCard');
+                    var devices = data.devices || [];
+                    if (devices.length > 0) {
+                        var html = '<div class="bind-status-label">已绑定 ' + devices.length + ' / 2 台设备</div>';
+                        devices.forEach(function(d) {
+                            html +=
+                                '<div class="bind-status-row">' +
+                                    '<div class="bind-status-info">' +
+                                        '<div class="bind-status-device">' + d.hostname + '</div>' +
+                                        '<div class="bind-status-mac">' + d.mac + '</div>' +
+                                    '</div>' +
+                                    '<button class="bind-unbind-btn" onclick="unbindDevice(\'' + d.mac + '\')">解绑</button>' +
+                                '</div>';
+                        });
+                        card.innerHTML = html;
+                    } else {
+                        card.innerHTML = '<div class="bind-status-label">当前绑定设备</div><div class="bind-status-none">暂未绑定设备，请从下方设备列表中选择</div>';
+                    }
+                })
+                .catch(function() {
+                    document.getElementById('bindStatusCard').innerHTML =
+                        '<div class="bind-status-none">加载失败</div>';
+                });
+        }
+
+        function scanDevices() {
+            var list = document.getElementById('bindDeviceList');
+            list.innerHTML = '<div class="bind-scan-loading">正在扫描...</div>';
+
+            fetch('/api/devices/traffic')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var devs = data.devices || [];
+                    if (devs.length === 0) {
+                        list.innerHTML = '<div class="bind-empty">未检测到网络设备</div>';
+                        return;
+                    }
+                    var html = '';
+                    devs.forEach(function(d) {
+                        var icon = d.is_wifi ? '📶' : '🔌';
+                        var name = d.hostname && d.hostname !== 'unknown' ? d.hostname : d.ip;
+                        var statusCls = d.online ? (d.active ? 'bind-dot-online' : 'bind-dot-idle') : 'bind-dot-offline';
+                        var statusTxt = d.online ? (d.active ? '活跃' : '待机') : '离线';
+                        var isDisabled = d.is_bound;
+                        html +=
+                            '<div class="bind-device-card' + (isDisabled ? ' disabled' : '') + '" data-mac="' + d.mac + '" data-hostname="' + name + '" onclick="selectBindDevice(this)">' +
+                                '<span class="' + statusCls + '"></span>' +
+                                '<div class="bind-device-icon">' + icon + '</div>' +
+                                '<div class="bind-device-info">' +
+                                    '<div class="bind-device-name">' + name + '</div>' +
+                                    '<div class="bind-device-detail">' + d.ip + ' · ' + d.mac + '</div>' +
+                                '</div>' +
+                                '<span class="bind-device-tag ' + (d.online ? 'tag-online' : 'tag-offline') + '">' + statusTxt + '</span>' +
+                                (d.is_bound ? '<span class="bind-tag-bound">已绑定 ' + d.bound_user + '</span>' : '') +
+                            '</div>';
+                    });
+                    list.innerHTML = html;
+                })
+                .catch(function() {
+                    document.getElementById('bindDeviceList').innerHTML =
+                        '<div class="bind-empty">扫描失败</div>';
+                });
+        }
+
+        var g_selectedBindDevice = null;
+
+        function selectBindDevice(el) {
+            if (el.classList.contains('disabled')) return;
+            document.querySelectorAll('.bind-device-card').forEach(function(c) { c.classList.remove('selected'); });
+            el.classList.add('selected');
+            g_selectedBindDevice = {
+                mac: el.getAttribute('data-mac'),
+                hostname: el.getAttribute('data-hostname')
+            };
+
+            var existing = document.getElementById('bindConfirmBar');
+            if (existing) existing.remove();
+
+            var bar = document.createElement('div');
+            bar.id = 'bindConfirmBar';
+            bar.className = 'bind-confirm-bar';
+            bar.innerHTML = '<span>绑定 ' + g_selectedBindDevice.hostname + '</span>' +
+                '<button class="bind-confirm-btn" onclick="confirmBind()">确认绑定</button>';
+            document.getElementById('bindDeviceList').after(bar);
+        }
+
+        function confirmBind() {
+            if (!g_selectedBindDevice) return;
+
+            var form = new URLSearchParams();
+            form.append('mac', g_selectedBindDevice.mac);
+            form.append('hostname', g_selectedBindDevice.hostname);
+
+            fetch('/api/device/bind', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: form.toString()
+            })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        g_boundDevices = [g_selectedBindDevice];
+                        document.getElementById('sidebarDevice').textContent = g_selectedBindDevice.hostname + ' (' + g_selectedBindDevice.mac + ')';
+                        document.getElementById('statDevices').textContent = '1';
+                        loadBindStatus();
+                        scanDevices();
+                        var bar = document.getElementById('bindConfirmBar');
+                        if (bar) bar.remove();
+                        g_selectedBindDevice = null;
+                    } else {
+                        alert(data.msg || '绑定失败');
+                        scanDevices();
+                    }
+                })
+                .catch(function() {
+                    alert('绑定请求失败');
+                });
+        }
+
+        function unbindDevice(mac) {
+            if (!confirm('确定要解绑该设备吗？')) return;
+
+            var form = new URLSearchParams();
+            if (mac) form.append('mac', mac);
+
+            fetch('/api/device/unbind', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: form.toString()
+            })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        g_boundDevices = [];
+                        document.getElementById('sidebarDevice').textContent = '未绑定设备';
+                        document.getElementById('statDevices').textContent = '0';
+                        loadBindStatus();
+                        scanDevices();
+                    } else {
+                        alert('解绑失败：' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(function() {
+                    alert('解绑请求失败');
+                });
+        }
+
+        function loadAdminUsers() {
+            var list = document.getElementById('adminUserList');
+            if (!list) { console.error('[admin] adminUserList not found!'); return; }
+            console.log('[admin] loadAdminUsers called');
+            list.innerHTML = '<div class="admin-loading">加载中...</div>';
+
+            fetch('/api/admin/users')
                 .then(function(r) {
-                    console.log('[timeline] response status', r.status);
-                    if (!r.ok) {
-                        throw new Error('HTTP ' + r.status);
+                    console.log('[admin] response status:', r.status);
+                    if (r.status === 403) {
+                        list.innerHTML = '<div class="admin-empty">无权限</div>';
+                        return null;
                     }
                     return r.json();
                 })
                 .then(function(data) {
-                    var body = document.getElementById('timelineBody');
-                    body.innerHTML = '';
-
-                    if (!data || data.length === 0) {
-                        body.innerHTML = '<div class="timeline-empty">暂无时间线数据</div>';
+                    console.log('[admin] data received, items:', data ? data.length : 0);
+                    if (!data) return;
+                    if (data.error) {
+                        list.innerHTML = '<div class="admin-empty">' + data.error + '</div>';
                         return;
                     }
-
-                    data.forEach(function(day) {
-                        var row = document.createElement('div');
-                        row.className = 'timeline-row';
-
-                        var label = document.createElement('div');
-                        label.className = 'timeline-label';
-                        var parts = day.date.split('-');
-                        var month = parts[1];
-                        var dayNum = parts[2];
-                        var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-                        var d = new Date(parts[0], parts[1] - 1, parts[2]);
-                        var wd = weekdays[d.getDay()];
-                        label.innerHTML = '<span class="tl-date">' + month + '-' + dayNum + '</span><span class="tl-weekday">周' + wd + '</span>';
-                        row.appendChild(label);
-
-                        var barCol = document.createElement('div');
-                        barCol.className = 'timeline-bar-col';
-
-                        var bar = document.createElement('div');
-                        bar.className = 'timeline-bar';
-
-                        var events = day.events || [];
-                        events.sort(function(a, b) { return a.ts - b.ts; });
-
-                        var dayStart = getDayStart(events[0].ts);
-                        var dayEnd = dayStart + 86400;
-                        var totalOnline = 0;
-                        var segments = [];
-
-                        if (events[0].type === 0) {
-                            segments.push({start: dayStart, end: events[0].ts, online: false});
-                        } else {
-                            segments.push({start: dayStart, end: events[0].ts, online: true});
-                            totalOnline += events[0].ts - dayStart;
-                        }
-
-                        for (var i = 0; i < events.length - 1; i++) {
-                            var isOnline = events[i].type === 0;
-                            segments.push({start: events[i].ts, end: events[i+1].ts, online: isOnline});
-                            if (isOnline) totalOnline += events[i+1].ts - events[i].ts;
-                        }
-
-                        var last = events[events.length - 1];
-                        if (last.type === 0) {
-                            segments.push({start: last.ts, end: dayEnd, online: true});
-                            totalOnline += dayEnd - last.ts;
-                        } else {
-                            segments.push({start: last.ts, end: dayEnd, online: false});
-                        }
-
-                        segments.forEach(function(seg) {
-                            var left = ((seg.start - dayStart) / 86400) * 100;
-                            var width = ((seg.end - seg.start) / 86400) * 100;
-                            if (width < 0.3) width = 0.3;
-                            var el = document.createElement('div');
-                            el.className = 'timeline-seg ' + (seg.online ? 'seg-online' : 'seg-offline');
-                            el.style.left = left + '%';
-                            el.style.width = width + '%';
-                            el.title = formatTime(seg.start) + ' - ' + formatTime(seg.end);
-                            bar.appendChild(el);
+                    if (data.length === 0) {
+                        list.innerHTML = '<div class="admin-empty">暂无用户</div>';
+                        return;
+                    }
+                    try {
+                        var html = '';
+                        data.forEach(function(u) {
+                            var devs = u.devices || [];
+                            var devInfo = '';
+                            if (devs.length > 0) {
+                                devInfo = '<div class="admin-user-devices">';
+                                devs.forEach(function(d) {
+                                    devInfo += '<div class="admin-device-row">' +
+                                        '<span class="admin-device-name">' + escapeHtml(d.hostname) + '</span>' +
+                                        '<span class="admin-device-mac">' + escapeHtml(d.mac) + '</span>' +
+                                        '<button class="admin-unbind-btn" onclick="adminUnbind(\'' + d.mac + '\')">解绑</button>' +
+                                        '</div>';
+                                });
+                                devInfo += '</div>';
+                            } else {
+                                devInfo = '<div class="admin-user-none">未绑定设备</div>';
+                            }
+                            var isRoot = (u.username === 'root');
+                            html +=
+                                '<div class="admin-user-card">' +
+                                    '<div class="admin-user-header">' +
+                                        '<span class="admin-user-name">' + escapeHtml(u.username) + '</span>' +
+                                        (!isRoot ? '<button class="admin-del-btn" onclick="adminDeleteUser(\'' + u.username + '\')">删除</button>' : '<span class="admin-root-badge">ROOT</span>') +
+                                    '</div>' +
+                                    devInfo +
+                                '</div>';
                         });
-
-                        barCol.appendChild(bar);
-
-                        var ticks = document.createElement('div');
-                        ticks.className = 'timeline-ticks';
-                        var tickLabels = ['00:00', '06:00', '12:00', '18:00', '24:00'];
-                        tickLabels.forEach(function(t) {
-                            var tk = document.createElement('span');
-                            tk.className = 'timeline-tick';
-                            tk.textContent = t;
-                            ticks.appendChild(tk);
-                        });
-                        barCol.appendChild(ticks);
-                        row.appendChild(barCol);
-
-                        var dur = document.createElement('div');
-                        dur.className = 'timeline-duration';
-                        dur.textContent = formatDuration(totalOnline);
-                        row.appendChild(dur);
-
-                        body.appendChild(row);
-                    });
+                        list.innerHTML = html;
+                        console.log('[admin] rendered', data.length, 'users');
+                    } catch(e) {
+                        console.error('[admin] render error:', e);
+                        list.innerHTML = '<div class="admin-empty">渲染错误: ' + e.message + '</div>';
+                    }
                 })
-                .catch(function(err) {
-                    console.error('[timeline] error', err);
-                    document.getElementById('timelineBody').innerHTML =
-                        '<div class="timeline-empty">加载失败: ' + err.message + '</div>';
+                .catch(function() {
+                    document.getElementById('adminUserList').innerHTML =
+                        '<div class="admin-empty">加载失败</div>';
+                });
+        }
+
+        function adminDeleteUser(username) {
+            if (!confirm('确定要删除用户 \'' + username + '\' 吗？此操作不可撤销！')) return;
+
+            var form = new URLSearchParams();
+            form.append('username', username);
+
+            fetch('/api/admin/delete_user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: form.toString()
+            })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        loadAdminUsers();
+                    } else {
+                        alert('删除失败：' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(function() {
+                    alert('删除请求失败');
+                });
+        }
+
+        function adminUnbind(mac) {
+            if (!confirm('确定要解绑设备 ' + mac + ' 吗？')) return;
+
+            var form = new URLSearchParams();
+            form.append('mac', mac);
+
+            fetch('/api/admin/unbind_user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: form.toString()
+            })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        loadAdminUsers();
+                    } else {
+                        alert('解绑失败：' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(function() {
+                    alert('解绑请求失败');
                 });
         }
     </script>

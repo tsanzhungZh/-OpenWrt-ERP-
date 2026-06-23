@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>506考勤系统 - 注册</title>
-    <!-- 共用同一个CSS文件，风格完全统一 -->
     <link rel="stylesheet" href="/static/css/index.css">
 </head>
 <body>
@@ -22,30 +21,27 @@
     <main class="page-main">
         <div class="login-card" id="register-box">
             <div class="step-indicator">
-                <span class="step active">1 注册账户</span>
-                <span class="step-arrow">→</span>
-                <span class="step">2 绑定设备</span>
-                <span class="step-arrow">→</span>
-                <span class="step">3 上传头像</span>
+                <span class="step active">注册账户</span>
+                <span class="step-arrow"></span>
+                <span class="step">绑定设备</span>
+                <span class="step-arrow"></span>
+                <span class="step">上传头像</span>
             </div>
             <h1>用户注册</h1>
             <div class="err-tip" id="errText"></div>
             
             <form action="/register" method="POST">
                 <div class="form-group">
-                    <label>账户(建议姓名小写全拼)例：刘亦菲-liuyifei</label>
-                    <input type="text" name="username" placeholder="请输入注册账户" required>
+                    <label>账户</label>
+                    <input type="text" name="username" placeholder="姓名小写全拼，例：liuyifei" required>
                 </div>
                 <div class="form-group">
-                    <label>设置密码</label>
+                    <label>密码</label>
                     <input type="password" name="password" placeholder="请输入密码" required>
                 </div>
                 <div class="form-group">
                     <label>确认密码</label>
                     <input type="password" name="confirm_pwd" placeholder="请再次输入密码" required>
-                </div>
-                <div class="form-group next-hint">
-                    <span class="hint-text">下一步：选择设备进行绑定 →</span>
                 </div>
                 <div class="btn-group">
                     <button type="submit" class="btn-login">注册</button>

@@ -43,5 +43,12 @@
             <span class="footer-text">&copy; 2024 506 Attendance System</span>
         </div>
     </footer>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('registered') === '1') {
+            alert('注册成功，请登录');
+        }
+    </script>
 </body>
 </html>

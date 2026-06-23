@@ -21,9 +21,11 @@
     <main class="page-main">
         <div class="login-card device-card-container">
             <div class="step-indicator">
-                <span class="step">1 注册账户</span>
-                <span class="step-arrow">→</span>
-                <span class="step active">2 绑定设备</span>
+                <span class="step">注册账户</span>
+                <span class="step-arrow"></span>
+                <span class="step active">绑定设备</span>
+                <span class="step-arrow"></span>
+                <span class="step">上传头像</span>
             </div>
             <h1>选择绑定设备</h1>
             <div class="device-list" id="deviceList">
@@ -36,7 +38,7 @@
             </form>
             <div class="btn-group" id="bindBtnGroup" style="display:none;">
                 <button type="button" class="btn-login" onclick="submitBind()">确认绑定</button>
-                <button type="button" class="btn-register" onclick="window.location.href='/'">跳过，稍后绑定</button>
+                <button type="button" class="btn-register" onclick="window.location.href='/'">跳过</button>
             </div>
         </div>
     </main>
@@ -95,19 +97,19 @@
                     }
                     let html = '';
                     data.forEach(d => {
-                        let statusClass = d.online ? 'status-online' : 'status-offline';
-                        let statusText = d.online ? '在线' : '离线';
-                        let deviceIcon = d.is_wifi ? '📶' : '🔌';
+                        let icon = d.is_wifi ? '📶' : '🔌';
                         let displayName = d.hostname && d.hostname !== 'unknown' ? d.hostname : d.ip;
+                        let dotClass = d.online ? 'dot-online' : 'dot-offline';
+                        let statusTxt = d.online ? '在线' : '离线';
                         html +=
                             '<div class="device-card" data-mac="' + d.mac + '" data-hostname="' + displayName + '">' +
-                                '<div class="device-icon">' + deviceIcon + '</div>' +
+                                '<span class="device-dot ' + dotClass + '"></span>' +
+                                '<div class="device-icon">' + icon + '</div>' +
                                 '<div class="device-info">' +
                                     '<div class="device-name">' + displayName + '</div>' +
-                                    '<div class="device-detail">' + d.ip + '</div>' +
-                                    '<div class="device-detail">' + d.mac + '</div>' +
+                                    '<div class="device-detail">' + d.ip + ' · ' + d.mac + '</div>' +
                                 '</div>' +
-                                '<span class="device-status ' + statusClass + '">' + statusText + '</span>' +
+                                '<span class="device-status-tag">' + statusTxt + '</span>' +
                             '</div>';
                     });
                     container.innerHTML = html;

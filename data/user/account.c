@@ -232,3 +232,47 @@ int user_get_count(void) {
     cJSON_Delete(arr);
     return count;
 }
+
+int user_delete(const char *username) {
+    if (!username || username[0] == '\0') return -2;
+
+    cJSON *arr = load_db();
+    if (!arr) return -2;
+
+    int idx = 0;
+    cJSON *item;
+    cJSON_ArrayForEach(item, arr) {
+        cJSON *u = cJSON_GetObjectItem(item, "username");
+        if (u && cJSON_IsString(u) && strcmp(u->valuestring, username) == 0) {
+            cJSON_DeleteItemFromArray(arr, idx);
+            int ret = save_db(arr);
+            cJSON_Delete(arr);
+            return (ret == 0) ? 0 : -2;
+        }
+        idx++;
+    }
+
+    cJSON_Delete(arr);
+    return -1;
+}
+
+char* user_list_all(void) {
+    cJSON *arr = load_db();
+    if (!arr) return NULL;
+
+    cJSON *result = cJSON_CreateArray();
+    cJSON *item;
+    cJSON_ArrayForEach(item, arr) {
+        cJSON *u = cJSON_GetObjectItem(item, "username");
+        if (!u || !cJSON_IsString(u)) continue;
+
+        cJSON *obj = cJSON_CreateObject();
+        cJSON_AddStringToObject(obj, "username", u->valuestring);
+        cJSON_AddItemToArray(result, obj);
+    }
+
+    char *json = cJSON_Print(result);
+    cJSON_Delete(result);
+    cJSON_Delete(arr);
+    return json;
+}

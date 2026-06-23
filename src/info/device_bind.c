@@ -63,11 +63,31 @@ int device_bind_save(const char *username, const char *mac, const char *hostname
     cJSON *arr = load_bind_db();
     if (!arr) return -1;
 
+    int count = device_bind_count_by_username(username);
+    if (count >= 2) {
+        cJSON_Delete(arr);
+        return -2;
+    }
+
     cJSON *existing = find_bind(arr, username);
     if (existing) {
-        cJSON_ReplaceItemInObject(existing, "mac", cJSON_CreateString(mac));
-        cJSON_ReplaceItemInObject(existing, "hostname", cJSON_CreateString(hostname ? hostname : ""));
-        cJSON_ReplaceItemInObject(existing, "bind_time", cJSON_CreateNumber((double)time(NULL)));
+        cJSON *m = cJSON_GetObjectItem(existing, "mac");
+        if (m && cJSON_IsString(m) && strcmp(m->valuestring, mac) == 0) {
+            cJSON_ReplaceItemInObject(existing, "hostname", cJSON_CreateString(hostname ? hostname : ""));
+            cJSON_ReplaceItemInObject(existing, "bind_time", cJSON_CreateNumber((double)time(NULL)));
+            int ret = save_bind_db(arr);
+            cJSON_Delete(arr);
+            return ret;
+        }
+    }
+
+    if (count > 0) {
+        cJSON *item = cJSON_CreateObject();
+        cJSON_AddStringToObject(item, "username", username);
+        cJSON_AddStringToObject(item, "mac", mac);
+        cJSON_AddStringToObject(item, "hostname", hostname ? hostname : "");
+        cJSON_AddNumberToObject(item, "bind_time", (double)time(NULL));
+        cJSON_AddItemToArray(arr, item);
     } else {
         cJSON *item = cJSON_CreateObject();
         cJSON_AddStringToObject(item, "username", username);
@@ -182,18 +202,36 @@ int device_bind_unbind(const char *username) {
     cJSON *arr = load_bind_db();
     if (!arr) return -1;
 
-    int idx = -1;
-    cJSON *item = NULL;
-    cJSON_ArrayForEach(item, arr) {
-        idx++;
+    int removed = 0;
+    int i = 0;
+    while (i < cJSON_GetArraySize(arr)) {
+        cJSON *item = cJSON_GetArrayItem(arr, i);
         cJSON *u = cJSON_GetObjectItem(item, "username");
         if (u && cJSON_IsString(u) && strcmp(u->valuestring, username) == 0) {
-            cJSON_DeleteItemFromArray(arr, idx);
-            int ret = save_bind_db(arr);
-            cJSON_Delete(arr);
-            return ret;
+            cJSON_DeleteItemFromArray(arr, i);
+            removed = 1;
+        } else {
+            i++;
         }
     }
+
+    int ret = removed ? save_bind_db(arr) : -1;
     cJSON_Delete(arr);
-    return -1;
+    return ret;
+}
+
+int device_bind_count_by_username(const char *username) {
+    if (!username) return 0;
+    cJSON *arr = load_bind_db();
+    if (!arr) return 0;
+
+    int count = 0;
+    cJSON *item;
+    cJSON_ArrayForEach(item, arr) {
+        cJSON *u = cJSON_GetObjectItem(item, "username");
+        if (u && cJSON_IsString(u) && strcmp(u->valuestring, username) == 0)
+            count++;
+    }
+    cJSON_Delete(arr);
+    return count;
 }

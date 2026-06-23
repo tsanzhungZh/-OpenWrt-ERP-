@@ -20,6 +20,8 @@
 #include "stats.h"
 #include "account.h"
 #include "device.h"
+#include "device_timeline.h"
+#include "traffic.h"
 
 /** 统计数据采集间隔（秒） */
 #define STATS_INTERVAL 60
@@ -62,15 +64,29 @@ void stats_get(stats_data_t *out) {
 static void collect_stats(void) {
     stats_data_t data;
     memset(&data, 0, sizeof(data));
-    data.last_update = time(NULL);
+    time_t now = time(NULL);
+    data.last_update = now;
 
     device_info_t devices[MAX_DEVICES];
-    int total = device_scan_and_track(devices, MAX_DEVICES, data.last_update);
+    int total = device_scan_traffic(devices, MAX_DEVICES);
     data.device_total = total;
 
     for (int i = 0; i < total; i++) {
         if (devices[i].online) data.device_online++;
+        int status;
+        if (!devices[i].online) {
+            status = DEVICE_STATUS_OFFLINE;
+        } else if (devices[i].active_connections == -1 || devices[i].active_connections >= ACTIVE_THRESHOLD) {
+            status = DEVICE_STATUS_ONLINE;
+        } else {
+            status = DEVICE_STATUS_IDLE;
+        }
+        device_timeline_tick(devices[i].mac, devices[i].hostname,
+                             devices[i].ip, status, now);
     }
+
+    dns_cache_refresh();
+    traffic_audit_tick(devices, total);
 
     device_bind_t binds[MAX_BIND_DEVICES];
     int bind_count = device_bind_list_all(binds, MAX_BIND_DEVICES);
