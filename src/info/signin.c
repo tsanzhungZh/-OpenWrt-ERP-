@@ -60,7 +60,7 @@ static void get_date_str(time_t ts, char *buf, size_t size) {
 
 /* ===== 在线时长计算 ===== */
 
-static long long calc_device_online_today(const char *mac) {
+long long calc_device_online_today(const char *mac) {
     if (!mac || !mac[0]) return 0;
 
     char today[16];
@@ -358,7 +358,8 @@ int signin_consecutive_days(const char *username) {
 
     int consecutive = 0;
     if (strcmp(dates[0], today) != 0) {
-        struct tm yesterday_tm = *localtime(&time(NULL));
+        time_t now_ts = time(NULL);
+        struct tm yesterday_tm = *localtime(&now_ts);
         yesterday_tm.tm_mday -= 1;
         mktime(&yesterday_tm);
         char yesterday[16];
